@@ -704,7 +704,7 @@ class RainbowStore(AbstractDataStore):
                     RainbowArrayWrapper(self, stop_idx, stop)
                 )
                 stopel = Variable((dim,), stopangle, get_elevation_attrs(), encoding)
-                elevation = (startel + stopel) / 2.0
+                elevation = startel / 2.0
             else:
                 elevation = startel + step / 2.0
 
