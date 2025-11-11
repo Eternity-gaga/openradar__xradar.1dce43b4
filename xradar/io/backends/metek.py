@@ -616,9 +616,9 @@ class MRRBackendEntrypoint(BackendEntrypoint):
             decode_timedelta=decode_timedelta,
         )
 
-        ds = ds.assign_coords({"range": ds.range})
-        ds = ds.assign_coords({"time": ds.time})
-        ds = ds.assign_coords({"velocity_bins": ds.velocity_bins})
+        ds = ds.assign_coords({"range": ds.range.values})
+        ds = ds.assign_coords({"time": ds.time.values})
+        ds = ds.assign_coords({"velocity_bins": ds.velocity_bins.values})
         ds.encoding["engine"] = "metek"
 
         return ds
