@@ -460,7 +460,7 @@ class MRR2File:
 
     @property
     def coordinates(self):
-        return self._coordinates
+        return list(self._coordinates)
 
     @property
     def fixed_angle(self):
