@@ -466,9 +466,6 @@ class MRR2File:
     def fixed_angle(self):
         return self._data["elevation"]
 
-    def __enter__(self):
-        return self
-
     def __exit__(self, type, value, traceback):
         self.close()
 
@@ -491,7 +488,7 @@ class MRR2ArrayWrapper(BackendArray):
         )
 
     def _raw_indexing_method(self, key: tuple):
-        return self.data[key]
+        return self.data[key[0]]
 
 
 class MRR2DataStore(AbstractDataStore):
