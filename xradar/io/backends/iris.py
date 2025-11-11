@@ -249,7 +249,6 @@ def decode_time(data):
     """Decode `YMDS_TIME` into datetime object."""
     time = _unpack_dictionary(data, YMDS_TIME)
     ms = time["milliseconds"]
-    ms &= 0x3FF
     # assume UTC for now
     # dst = (time["milliseconds"] & 0x400) == 0x400
     utc = (time["milliseconds"] & 0x800) == 0x800
