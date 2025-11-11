@@ -404,7 +404,6 @@ class FurunoFile:
         if self.version in [3, 103]:
             lon = self.header["longitude"]
             lat = self.header["latitude"]
-            alt = self.header["altitude"]
         else:
             lon = self.header["longitude"] * 1e-5
             lat = self.header["latitude"] * 1e-5
