@@ -190,35 +190,6 @@ def _sweep_info_mapper(dtree):
         "sweep_end_ray_index",
     ]
 
-    for var_name in sweep_vars:
-        var_data_list = [
-            (
-                np.unique(dtree[s][var_name].values[np.newaxis, ...])
-                if var_name in dtree[s]
-                else np.array([np.nan])
-            )
-            for s in dtree.groups
-            if "sweep" in s
-        ]
-
-        var_attrs_list = [
-            dtree[s][var_name].attrs if var_name in dtree[s] else {}
-            for s in dtree.groups
-            if "sweep" in s
-        ]
-
-        if not var_data_list:
-            var_data = np.array([np.nan])
-        else:
-            var_data = np.concatenate(var_data_list)
-
-        var_attrs = {}
-        for attrs in var_attrs_list:
-            var_attrs.update(attrs)
-
-        var_data_array = xr.DataArray(var_data, dims=("sweep",), attrs=var_attrs)
-        dataset[var_name] = var_data_array
-
     dataset = dataset.rename({"sweep_fixed_angle": "fixed_angle"})
 
     return dataset
@@ -254,7 +225,7 @@ def calculate_sweep_indices(dtree, dataset=None):
             if "sweep" in group_name:
                 ele_size = dtree[group_name].elevation.size
                 sweep_start_ray_index.append(cumulative_size)
-                sweep_end_ray_index.append(cumulative_size + ele_size - 1)
+                sweep_end_ray_index.append(cumulative_size - 1)
                 cumulative_size += ele_size
 
     except KeyError as e:
@@ -296,11 +267,10 @@ def to_cfradial1(dtree=None, filename=None, calibs=True):
     dataset = _variable_mapper(dtree)
 
     # Handle calibration parameters
-    if calibs:
-        if "radar_calibration" in dtree:
-            calib_params = dtree["radar_calibration"].to_dataset()
-            calibs = _calib_mapper(calib_params)
-            dataset.update(calibs)
+    if "radar_calibration" in dtree:
+        calib_params = dtree["radar_calibration"].to_dataset()
+        calibs = _calib_mapper(calib_params)
+        dataset.update(calibs)
 
     # Add additional parameters if they exist in dtree
     if "radar_parameters" in dtree:

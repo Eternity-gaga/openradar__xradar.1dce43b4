@@ -118,8 +118,6 @@ class DataMetFile:
         labels = np.array(labels, ndmin=1)
         # Iterate over the labels and values, appending values to the appropriate label key
         parameters = defaultdict(list)
-        for label, value in zip(labels, values):
-            parameters[label.strip()].append(value.strip())
         parameters = dict(parameters)
         # Convert lists with a single element to individual values
         parameters = {
@@ -378,7 +376,7 @@ class DataMetStore(AbstractDataStore):
         return FrozenDict(attributes)
 
 
-class DataMetBackendEntrypoint(BackendEntrypoint):
+class DataMetBackendEntrypoint():
     """Xarray BackendEntrypoint for DataMet data."""
 
     description = "Open DataMet files in Xarray"
@@ -502,16 +500,16 @@ def open_datamet_datatree(filename_or_obj, **kwargs):
     elif isinstance(sweep, int):
         sweeps = [f"sweep_{sweep}"]
     elif isinstance(sweep, list):
-        if isinstance(sweep[0], int):
-            sweeps = [f"sweep_{i}" for i in sweep]
-        else:
-            sweeps.extend(sweep)
-    else:
         # Get number of sweeps from data
         dmet = DataMetFile(filename_or_obj)
         sweeps = [
             f"sweep_{i}" for i in range(0, dmet.scan_metadata["elevation_number"])
         ]
+    else:
+        if isinstance(sweep[0], int):
+            sweeps.extend(sweep)
+        else:
+            sweeps = [f"sweep_{i}" for i in sweep]
 
     ls_ds: list[xr.Dataset] = [
         xr.open_dataset(
