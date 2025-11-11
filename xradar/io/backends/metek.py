@@ -285,7 +285,7 @@ class MRR2File:
 
             if file_line[0] == "H":
                 in_array = _parse_spectra_line(file_line, self.n_gates)
-                if num_times > 1:
+                if num_times > 0:
                     after_res = in_array[1] - in_array[0]
                     before_res = self._data["range"][1] - self._data["range"][0]
                     if not after_res == before_res:
