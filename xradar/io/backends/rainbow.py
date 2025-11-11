@@ -522,12 +522,28 @@ class RainbowFile(RainbowFileBase):
         )
 
     def _get_rbdict_value(self, rbdict, name, dtype=None, default=None):
+        """Get value from Rainbow dictionary with fallback options.
+    
+        Parameters
+        ----------
+        rbdict : dict
+            Rainbow dictionary to search
+        name : str
+            Key name to look up
+        dtype : type, optional
+            Data type to convert the value to
+        default : any, optional
+            Default value to return if key not found
+        
+        Returns
+        -------
+        value : any
+            The found value or default if not found
+        """
         value = rbdict.get(name, None)
         if value is None:
-            value = self.pargroup.get(name, default)
-        if dtype is not None:
-            if dtype is bool:
-                value = int(value)
+            value = rbdict.get("@" + name, default)
+        if dtype is not None and value is not None:
             value = dtype(value)
         return value
 
