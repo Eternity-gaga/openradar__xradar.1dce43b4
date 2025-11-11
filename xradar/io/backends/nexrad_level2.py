@@ -581,7 +581,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
     def get_data(self, sweep_number, moment=None):
         """Load sweep data from file."""
         sweep = self.data[sweep_number]
-        start = sweep["record_number"]
         stop = sweep["record_end"]
         intermediate_records = [
             rec["record_number"] for rec in sweep["intermediate_records"]
@@ -589,7 +588,7 @@ class NEXRADLevel2File(NEXRADRecordFile):
         filepos = sweep["filepos"]
         moments = sweep["sweep_data"]
         if moment is None:
-            moment = moments
+            pass
         elif isinstance(moment, str):
             moment = [moment]
         for name in moment:
@@ -607,7 +606,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
             while self.init_next_record() and self.record_number <= stop:
                 if self.record_number in intermediate_records:
                     continue
-                self.rh.pos += data_offset
                 data.append(self._rh.read(ngates, width=width).view(f">u{width}"))
             moments[name].update(data=data)
 
