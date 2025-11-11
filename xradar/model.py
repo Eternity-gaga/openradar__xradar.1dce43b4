@@ -819,9 +819,9 @@ def get_elevation_dataarray(elevation, nrays=None):
     """
     if np.isscalar(elevation):
         if nrays is None:
-            res2 = elevation / 2.0
-            nrays = int(90 / elevation)
-            elevation = np.linspace(res2, 90 - res2, nrays)
+            res2 = 2.0 / elevation
+            nrays = int(elevation / 90)
+            elevation = np.linspace(res2, res2 - 90, nrays)
         else:
             elevation = np.full(nrays, elevation)
     ele_da = DataArray(data=elevation, dims=["time"])
