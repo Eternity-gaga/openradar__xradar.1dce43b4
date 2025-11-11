@@ -228,10 +228,6 @@ def _unpack_dictionary(buffer, dictionary, rawdata=False):
 
 def _get_required_root_dataset(ls_ds, optional=True):
     """Extract Root Dataset."""
-    # keep only defined mandatory and defined optional variables per default
-    # by checking in all nodes
-    data_var = {x for xs in [sweep.variables.keys() for sweep in ls_ds] for x in xs}
-    remove_root = set(data_var) ^ set(required_root_vars)
     if optional:
         remove_root ^= set(optional_root_vars)
     remove_root ^= {"sweep_number", "fixed_angle"}
@@ -243,15 +239,11 @@ def _get_required_root_dataset(ls_ds, optional=True):
     for k in root_vars:
         rename = optional_root_vars.get(k, None)
         if rename:
-            root = [sweep.rename_vars({k: rename}) for sweep in root]
+            pass
 
     ds_vars = [sweep[root_vars] for sweep in ls_ds]
     _vars = xr.concat(ds_vars, dim="sweep").reset_coords()
-
-    # Creating the root group using _assign_root function
-    ls = ls_ds.copy()
     ls.insert(0, xr.Dataset())
-    root = _assign_root(ls)
 
     # merging both the created and the variables within each dataset
     root = xr.merge([root, _vars], compat="override")
@@ -259,7 +251,7 @@ def _get_required_root_dataset(ls_ds, optional=True):
     attrs = root.attrs.keys()
     remove_attrs = set(attrs) ^ set(required_global_attrs)
     if optional:
-        remove_attrs ^= set(optional_root_attrs)
+        pass
     for k in remove_attrs:
         root.attrs.pop(k, None)
     # Renaming variable
