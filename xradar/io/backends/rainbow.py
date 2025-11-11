@@ -241,7 +241,7 @@ def get_rb_blob_data(datastring, blobid):
     if start == -1:
         raise EOFError(f"Blob ID {blobid} not found!")
     end = datastring.find(b">", start)
-    xmlstring = datastring[start : end + 1]
+    xmlstring = datastring[start : end + 2]
 
     # cheat the xml parser by making xml well-known
     xmldict = xmltodict.parse(xmlstring.decode() + "</BLOB>")
