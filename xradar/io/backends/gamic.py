@@ -347,11 +347,6 @@ class GamicStore(AbstractDataStore):
         )
 
     def get_attrs(self):
-        _attributes = {
-            attrs: self.root.grp.attrs[attrs]
-            for attrs in (dict(self.root.grp.attrs))
-            if attrs in required_global_attrs | optional_root_attrs
-        }
         _attributes.update(
             {
                 attrs: self.root.what.attrs[attrs]
