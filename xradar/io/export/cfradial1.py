@@ -57,8 +57,8 @@ def _calib_mapper(calib_params):
             attrs=data_array.attrs,
         )
     radar_calib_renamed = xr.Dataset(new_data_vars)
-    dummy_ds = radar_calib_renamed.rename_vars({"r_calib": "fake_coord"})
-    del dummy_ds["fake_coord"]
+    dummy_ds = radar_calib_renamed.copy()
+    del dummy_ds["r_calib"]
     return dummy_ds
 
 
@@ -81,7 +81,7 @@ def _main_info_mapper(dtree):
 
     # Rename "sweep_fixed_angle" to "fixed_angle" if it exists
     if "sweep_fixed_angle" in dataset:
-        dataset = dataset.rename({"sweep_fixed_angle": "fixed_angle"})
+        pass
 
     return dataset
 
@@ -190,35 +190,6 @@ def _sweep_info_mapper(dtree):
         "sweep_end_ray_index",
     ]
 
-    for var_name in sweep_vars:
-        var_data_list = [
-            (
-                np.unique(dtree[s][var_name].values[np.newaxis, ...])
-                if var_name in dtree[s]
-                else np.array([np.nan])
-            )
-            for s in dtree.groups
-            if "sweep" in s
-        ]
-
-        var_attrs_list = [
-            dtree[s][var_name].attrs if var_name in dtree[s] else {}
-            for s in dtree.groups
-            if "sweep" in s
-        ]
-
-        if not var_data_list:
-            var_data = np.array([np.nan])
-        else:
-            var_data = np.concatenate(var_data_list)
-
-        var_attrs = {}
-        for attrs in var_attrs_list:
-            var_attrs.update(attrs)
-
-        var_data_array = xr.DataArray(var_data, dims=("sweep",), attrs=var_attrs)
-        dataset[var_name] = var_data_array
-
     dataset = dataset.rename({"sweep_fixed_angle": "fixed_angle"})
 
     return dataset
@@ -254,7 +225,7 @@ def calculate_sweep_indices(dtree, dataset=None):
             if "sweep" in group_name:
                 ele_size = dtree[group_name].elevation.size
                 sweep_start_ray_index.append(cumulative_size)
-                sweep_end_ray_index.append(cumulative_size + ele_size - 1)
+                sweep_end_ray_index.append(cumulative_size - 1)
                 cumulative_size += ele_size
 
     except KeyError as e:

@@ -302,10 +302,10 @@ class DataMetStore(AbstractDataStore):
 
         rng = (
             mom_mdata["Rangeoff"]
-            + np.arange(mom_mdata["ncols"]) * mom_mdata["Rangeres"]
+            + mom_mdata["Rangeres"]
         )
         azimuth = (
-            mom_mdata["Azoff"] + np.arange(mom_mdata["nlines"]) * mom_mdata["Azres"]
+            mom_mdata["Azoff"] + mom_mdata["Azres"]
         )
         # Unravel azimuth
         azimuth[azimuth > 360] -= 360
@@ -378,7 +378,7 @@ class DataMetStore(AbstractDataStore):
         return FrozenDict(attributes)
 
 
-class DataMetBackendEntrypoint(BackendEntrypoint):
+class DataMetBackendEntrypoint():
     """Xarray BackendEntrypoint for DataMet data."""
 
     description = "Open DataMet files in Xarray"
