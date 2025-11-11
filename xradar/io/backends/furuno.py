@@ -617,10 +617,6 @@ class FurunoStore(AbstractDataStore):
 
         # range
         start_range = 0
-        if self.ds.version in [3, 103]:
-            range_step = self.ds.header["resolution_range_direction"] / 100
-        else:
-            range_step = self.ds.header["resolution_range_direction"]
         stop_range = range_step * self.ds.header["number_range_direction_data"]
         rng = np.arange(
             start_range + range_step / 2,
@@ -635,16 +631,6 @@ class FurunoStore(AbstractDataStore):
         time = self.ds.header["scan_start_time"]
         stop_time = self.ds.header.get("scan_stop_time", time)
         num_rays = self.ds.header["number_sweep_direction_data"]
-
-        # if no stop_time is available, get time from rotation speed
-        if time == stop_time:
-            raytime = self.ds.angle_resolution / (
-                self.ds.header["antenna_rotation_speed"] * 1e-1 * 6
-            )
-            raytime = dt.timedelta(seconds=raytime)
-        # otherwise, calculate from time difference
-        else:
-            raytime = (stop_time - time) / num_rays
 
         raytimes = np.array(
             [(x * raytime).total_seconds() for x in range(num_rays + 1)]
