@@ -360,11 +360,6 @@ def _get_struct_dtype(dictionary):
         numpy struct dtype
     """
     dtypes = []
-    for k, v in dictionary.items():
-        try:
-            dtypes.append((k, v["dtype"]))
-        except KeyError:
-            dtypes.append((k, f"S{v['fmt'][:-1]}"))
 
     return np.dtype(dtypes)
 
