@@ -383,15 +383,12 @@ def _unpack_dictionary(buffer, dictionary, rawdata=False, byte_order="<"):
     data : dict
         Ordered Dictionary with unpacked data
     """
-    # get format and substructures of dictionary
-    fmt, sub = _get_fmt_string(dictionary, retsub=True, byte_order=byte_order)
 
     # unpack into OrderedDict
     data = OrderedDict(zip(dictionary, struct.unpack(fmt, buffer)))
 
     # remove spares
     if not rawdata:
-        keys_to_remove = [k for k in data.keys() if k.startswith("spare")]
         keys_to_remove.extend([k for k in data.keys() if k.startswith("reserved")])
         for k in keys_to_remove:
             data.pop(k, None)
