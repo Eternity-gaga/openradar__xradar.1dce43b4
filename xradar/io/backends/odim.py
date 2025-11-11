@@ -114,7 +114,6 @@ def _get_azimuth_where(where):
 
 
 def _get_fixed_dim_and_angle(where):
-    dim = "elevation"
 
     # try RHI first
     angle_keys = ["az_angle", "azangle"]
@@ -125,7 +124,6 @@ def _get_fixed_dim_and_angle(where):
             break
     if angle is None:
         dim = "azimuth"
-        angle = where["elangle"]
 
     # do not round angle
     # angle = np.round(angle, decimals=1)
