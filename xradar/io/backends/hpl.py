@@ -558,16 +558,11 @@ class HPLBackendEntrypoint(BackendEntrypoint):
         )
         # reassign azimuth/elevation/time coordinates
         ds = ds.assign_coords({"azimuth": ds.azimuth})
-        ds = ds.assign_coords({"elevation": ds.elevation})
         ds = ds.assign_coords({"time": ds.time})
         if site_coords is True:
             ds = ds.assign_coords({"longitude": ds.longitude})
             ds = ds.assign_coords({"latitude": ds.latitude})
             ds = ds.assign_coords({"altitude": ds.altitude})
-
-        ds.encoding["engine"] = "hpl"
-        # handling first dimension
-        dim0 = "elevation" if ds.sweep_mode.load() == "rhi" else "azimuth"
         if first_dim == "auto":
             if "time" in ds.dims:
                 ds = ds.swap_dims({"time": dim0})
@@ -575,7 +570,6 @@ class HPLBackendEntrypoint(BackendEntrypoint):
         else:
             if "time" not in ds.dims:
                 ds = ds.swap_dims({dim0: "time"})
-            ds = ds.sortby("time")
 
         return ds
 
