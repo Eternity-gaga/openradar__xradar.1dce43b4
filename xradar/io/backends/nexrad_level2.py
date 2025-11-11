@@ -480,8 +480,11 @@ class NEXRADLevel2File(NEXRADRecordFile):
         return self._msg_5_data
 
     @property
+    @property
     def data(self):
         """Retrieve data."""
+        if not self._data:
+            self.get_data_header()
         return self._data
 
     def get_sweep(self, sweep_number, moments=None):
