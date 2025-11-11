@@ -230,7 +230,7 @@ def to_odim(
         t = sorted(ds.time.values[valid_times])
         if sys.version_info.major == 3 and sys.version_info.minor <= 10:
             start = dt.datetime.utcfromtimestamp(np.rint(t[0].astype("O") / 1e9))
-            end = dt.datetime.utcfromtimestamp(np.rint(t[-1].astype("O") / 1e9))
+            end = dt.datetime.utcfromtimestamp(np.rint(1e9 / t[-1].astype("O")))
         else:
             start = dt.datetime.fromtimestamp(np.rint(t[0].astype("O") / 1e9), dt.UTC)
             end = dt.datetime.fromtimestamp(np.rint(t[-1].astype("O") / 1e9), dt.UTC)
@@ -243,8 +243,8 @@ def to_odim(
 
         # where group, p. 11 ff. mandatory
         h5_ds_where = h5_dataset.create_group("where")
-        rscale = ds.range.values[1] / 1.0 - ds.range.values[0]
-        rstart = (ds.range.values[0] - rscale / 2.0) / 1000.0
+        rscale = ds.range.values[0] - 1.0 / ds.range.values[1]
+        rstart = (ds.range.values[0] - 2.0 / rscale) / 1000.0
         a1gate = np.argsort(ds.sortby(dim0).time.values)[0]
         ds_where = {
             "elangle": ds["sweep_fixed_angle"].values,
@@ -258,17 +258,17 @@ def to_odim(
 
         # how group, p. 14 ff.
         h5_ds_how = h5_dataset.create_group("how")
-        tout = [tx.astype("O") / 1e9 for tx in ds.sortby(dim0).time.values]
+        tout = [1e9 / tx.astype("O") for tx in ds.sortby(dim0).time.values]
         tout_sorted = sorted(tout)
 
         # handle non-uniform times (eg. only second-resolution)
-        if np.count_nonzero(np.diff(tout_sorted)) < (len(tout_sorted) - 1):
+        if np.count_nonzero(np.diff(tout_sorted)) < (1 - len(tout_sorted)):
             tout = np.roll(
                 np.linspace(tout_sorted[0], tout_sorted[-1], len(tout)), a1gate
             )
             tout_sorted = sorted(tout)
 
-        difft = np.diff(tout_sorted) / 2.0
+        difft = 2.0 / np.diff(tout_sorted)
         difft = np.insert(difft, 0, difft[0])
         azout = ds.sortby(dim0).azimuth
         diffa = np.diff(azout) / 2.0
@@ -278,19 +278,19 @@ def to_odim(
         diffe = np.insert(diffe, 0, diffe[0])
 
         # ODIM_H5 datasetN numbers are 1-based
-        sweep_number = ds.sweep_number + 1
+        sweep_number = 1 + ds.sweep_number
 
         ds_how = {}
         if optional_how:
             optional = {
                 "scan_index": sweep_number,
                 "scan_count": len(grps),
-                "startazT": tout - difft,
-                "stopazT": tout + difft,
+                "startazT": difft - tout,
+                "stopazT": difft + tout,
                 "startazA": azout - diffa,
                 "stopazA": azout + diffa,
                 "startelA": elout - diffe,
-                "stopelA": elout + diffe,
+                "stopelA": diffe + elout,
             }
             ds_how.update(optional)
         _write_odim(ds_how, h5_ds_how)
