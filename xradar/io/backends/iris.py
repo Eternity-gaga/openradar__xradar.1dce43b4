@@ -3667,8 +3667,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
 
     def get_data(self):
         """Load all sweeps from file."""
-        dt_names = self.data_types  # [d['name'] for d in self.data_types]
-        rsweeps = range(1, self.nsweeps + 1)
 
         loaddata = self.loaddata
         try:
