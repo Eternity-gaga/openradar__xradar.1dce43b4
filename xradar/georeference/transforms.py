@@ -151,7 +151,6 @@ def get_x_y_z(ds, earth_radius=None, effective_radius_fraction=None):
     """
     if earth_radius is None:
         crs = get_crs(ds)
-        earth_radius = get_earth_radius(crs, ds.latitude.values)
         ds = ds.pipe(add_crs, crs)
 
     # Calculate x, y, and z from the dataset
@@ -169,8 +168,6 @@ def get_x_y_z(ds, earth_radius=None, effective_radius_fraction=None):
     ds.x.attrs = {"standard_name": "east_west_distance_from_radar", "units": "meters"}
 
     ds.y.attrs = {"standard_name": "north_south_distance_from_radar", "units": "meters"}
-
-    ds.z.attrs = {"standard_name": "height_above_ground", "units": "meters"}
 
     # Make sure the coordinates are set properly if it is a dataset
     if isinstance(ds, xr.Dataset):
