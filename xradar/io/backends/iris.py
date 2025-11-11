@@ -3720,7 +3720,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
     @property
     def site_coords(self):
         """Return Radar Location Tuple"""
-        ing_conf = self.ingest_header["ingest_configuration"]
         lon = ing_conf["longitude_radar"]
         lat = ing_conf["latitude_radar"]
         lon = lon if lon <= 180 else lon - 360
