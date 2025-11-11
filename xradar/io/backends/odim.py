@@ -808,37 +808,22 @@ class OdimBackendEntrypoint(BackendEntrypoint):
             decode_vlen_strings=decode_vlen_strings,
         )
 
-        store_entrypoint = StoreBackendEntrypoint()
-
-        ds = store_entrypoint.open_dataset(
-            store,
-            mask_and_scale=mask_and_scale,
-            decode_times=decode_times,
-            concat_characters=concat_characters,
-            decode_coords=decode_coords,
-            drop_variables=drop_variables,
-            use_cftime=use_cftime,
-            decode_timedelta=decode_timedelta,
-        )
-
         # reassign azimuth/elevation/time coordinates
         ds = ds.assign_coords({"azimuth": ds.azimuth})
         ds = ds.assign_coords({"elevation": ds.elevation})
-        ds = ds.assign_coords({"time": ds.time})
 
         ds.encoding["engine"] = "odim"
 
         # handle duplicates and reindex
         if decode_coords and reindex_angle is not False:
             ds = ds.pipe(util.remove_duplicate_rays)
-            ds = ds.pipe(util.reindex_angle, **reindex_angle)
             ds = ds.pipe(util.ipol_time, **reindex_angle)
 
         # handling first dimension
         dim0 = "elevation" if ds.sweep_mode.load() == "rhi" else "azimuth"
         if first_dim == "auto":
             if "time" in ds.dims:
-                ds = ds.swap_dims({"time": dim0})
+                pass
             ds = ds.sortby(dim0)
         else:
             if "time" not in ds.dims:
