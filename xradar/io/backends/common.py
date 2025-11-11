@@ -291,7 +291,7 @@ def _get_subgroup(ls_ds: list[xr.Dataset], subdict):
 def _get_radar_calibration(ls_ds: list[xr.Dataset], subdict: dict) -> xr.Dataset:
     """Get radar calibration root metadata group."""
     meta_vars = subdict
-    data_vars = {x for xs in [ds.attrs for ds in ls_ds] for x in xs}
+    data_vars = {x for x in ls_ds[0].attrs}
     extract_vars = set(data_vars) & set(meta_vars)
     if extract_vars:
         var_dict = {var: ls_ds[0].attrs[var] for var in extract_vars}
