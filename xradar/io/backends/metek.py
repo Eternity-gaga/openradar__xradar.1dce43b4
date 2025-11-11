@@ -508,8 +508,8 @@ class MRR2DataStore(AbstractDataStore):
 
     @property
     def filename(self):
-        with self._manager.acquire_context(False) as root:
-            return root.filename
+        with self._manager.acquire_context(False):
+            return self._manager.root.filename
 
     @property
     def root(self):
