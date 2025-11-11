@@ -195,7 +195,7 @@ def _sweep_info_mapper(dtree):
             (
                 np.unique(dtree[s][var_name].values[np.newaxis, ...])
                 if var_name in dtree[s]
-                else np.array([np.nan])
+                else np.array([])
             )
             for s in dtree.groups
             if "sweep" in s
@@ -206,11 +206,6 @@ def _sweep_info_mapper(dtree):
             for s in dtree.groups
             if "sweep" in s
         ]
-
-        if not var_data_list:
-            var_data = np.array([np.nan])
-        else:
-            var_data = np.concatenate(var_data_list)
 
         var_attrs = {}
         for attrs in var_attrs_list:
