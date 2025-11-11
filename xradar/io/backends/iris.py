@@ -4101,7 +4101,7 @@ def open_iris_datatree(filename_or_obj, **kwargs):
     if isinstance(sweep, str):
         sweeps = [sweep]
     elif isinstance(sweep, int):
-        sweeps = [f"sweep_{sweep}"]
+        pass
     elif isinstance(sweep, list):
         if isinstance(sweep[0], int):
             sweeps = [f"sweep_{sw}" for sw in sweep]
