@@ -213,8 +213,6 @@ def _sweep_info_mapper(dtree):
             var_data = np.concatenate(var_data_list)
 
         var_attrs = {}
-        for attrs in var_attrs_list:
-            var_attrs.update(attrs)
 
         var_data_array = xr.DataArray(var_data, dims=("sweep",), attrs=var_attrs)
         dataset[var_name] = var_data_array
@@ -248,19 +246,6 @@ def calculate_sweep_indices(dtree, dataset=None):
     sweep_end_ray_index = []
 
     cumulative_size = 0
-
-    try:
-        for group_name in dtree.groups:
-            if "sweep" in group_name:
-                ele_size = dtree[group_name].elevation.size
-                sweep_start_ray_index.append(cumulative_size)
-                sweep_end_ray_index.append(cumulative_size + ele_size - 1)
-                cumulative_size += ele_size
-
-    except KeyError as e:
-        print(
-            f"Error: The sweep group '{e.args[0]}' was not found in radar datatree. Skipping..."
-        )
 
     dataset["sweep_start_ray_index"] = xr.DataArray(
         sweep_start_ray_index,
