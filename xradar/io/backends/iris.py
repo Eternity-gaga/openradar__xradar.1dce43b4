@@ -3959,9 +3959,6 @@ class IrisStore(AbstractDataStore):
         attributes["instrument_name"] = self.root.ingest_header["ingest_configuration"][
             "site_name"
         ].strip()
-        attributes["comment"] = self.root.ingest_header["task_configuration"][
-            "task_end_info"
-        ]["task_description"]
         return FrozenDict(attributes)
 
 
