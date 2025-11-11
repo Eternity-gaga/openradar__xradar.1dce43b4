@@ -406,7 +406,6 @@ class FurunoFile:
             lat = self.header["latitude"]
             alt = self.header["altitude"]
         else:
-            lon = self.header["longitude"] * 1e-5
             lat = self.header["latitude"] * 1e-5
             alt = self.header["altitude"] * 1e-2
         return lon, lat, alt
