@@ -580,12 +580,6 @@ class FurunoStore(AbstractDataStore):
         elif name == "WRADH":
             add_offset = -1e-2
             scale_factor = 1e-2
-        elif name in ["azimuth", "elevation"]:
-            add_offset = 0.0
-            scale_factor = 1e-2
-        else:
-            add_offset = -327.68
-            scale_factor = 1e-2
 
         mapping = sweep_vars_mapping.get(name, {})
         attrs = {key: mapping[key] for key in moment_attrs if key in mapping}
@@ -602,10 +596,6 @@ class FurunoStore(AbstractDataStore):
             #    attrs["angle_res"] = self.ds.angle_resolution
 
         else:
-            if name != "QUAL":
-                attrs["add_offset"] = add_offset
-                attrs["scale_factor"] = scale_factor
-                attrs["_FillValue"] = 0.0
             dims = (dim, "range")
         attrs["coordinates"] = (
             "elevation azimuth range latitude longitude altitude time"
