@@ -517,37 +517,51 @@ def open_gamic_datatree(filename_or_obj, **kwargs):
     dtree: xarray.DataTree
         DataTree
     """
-    # handle kwargs, extract first_dim
-    backend_kwargs = kwargs.pop("backend_kwargs", {})
-    optional = backend_kwargs.pop("Optional", True)
-    sweep = kwargs.pop("sweep", None)
-    sweeps = []
-    kwargs["backend_kwargs"] = backend_kwargs
-
-    if isinstance(sweep, str):
-        sweeps = [sweep]
-    elif isinstance(sweep, int):
-        sweeps = [f"sweep_{sweep}"]
-    elif isinstance(sweep, list):
-        if isinstance(sweep[0], int):
-            sweeps = [f"sweep_{i}" for i in sweep]
+    # Get sweep groups from file
+    with h5netcdf.File(filename_or_obj, "r") as f:
+        groups = _get_h5group_names(f, "scan")
+    
+    # Handle sweep selection
+    sweep = kwargs.pop("sweep", 0)
+    if sweep is not None:
+        if isinstance(sweep, int):
+            groups = [groups[sweep]]
         else:
-            sweeps.extend(sweep)
-    else:
-        sweeps = _get_h5group_names(filename_or_obj, "gamic")
-
-    ls_ds: list[xr.Dataset] = [
-        xr.open_dataset(filename_or_obj, group=swp, engine="gamic", **kwargs)
-        for swp in sweeps
-    ]
-
-    dtree: dict = {
-        "/": _get_required_root_dataset(ls_ds, optional=optional),
-        "/radar_parameters": _get_subgroup(ls_ds, radar_parameters_subgroup),
-        "/georeferencing_correction": _get_subgroup(
-            ls_ds, georeferencing_correction_subgroup
-        ),
-        "/radar_calibration": _get_radar_calibration(ls_ds, radar_calibration_subgroup),
-    }
-    dtree = _attach_sweep_groups(dtree, ls_ds)
-    return DataTree.from_dict(dtree)
+            groups = [groups[s] for s in sweep]
+    
+    # Create backend entrypoint
+    backend = GamicBackendEntrypoint()
+    
+    # Create root dataset with required metadata
+    root_ds = _get_required_root_dataset(filename_or_obj, **kwargs)
+    
+    # Create sweep datasets
+    sweep_datasets = []
+    for group in groups:
+        sweep_ds = backend.open_dataset(filename_or_obj, group=group, **kwargs)
+        sweep_datasets.append(sweep_ds)
+    
+    # Create calibration subgroup
+    calibration_ds = _get_radar_calibration(filename_or_obj, **kwargs)
+    
+    # Create parameters subgroup
+    parameters_ds = _get_subgroup(filename_or_obj, "how", radar_parameters_subgroup, **kwargs)
+    
+    # Create georeferencing correction subgroup
+    georef_ds = _get_subgroup(filename_or_obj, "how", georeferencing_correction_subgroup, **kwargs)
+    
+    # Create DataTree structure
+    dtree = DataTree(name="root", data=root_ds)
+    
+    # Attach sweep groups
+    dtree = _attach_sweep_groups(dtree, sweep_datasets)
+    
+    # Attach subgroups
+    if calibration_ds is not None:
+        DataTree(name="calibration", data=calibration_ds, parent=dtree)
+    if parameters_ds is not None:
+        DataTree(name="parameters", data=parameters_ds, parent=dtree)
+    if georef_ds is not None:
+        DataTree(name="georeferencing_correction", data=georef_ds, parent=dtree)
+    
+    return dtree
