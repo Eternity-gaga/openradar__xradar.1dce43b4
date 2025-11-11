@@ -397,6 +397,7 @@ class HplFile:
 
     def __exit__(self, type, value, traceback):
         self.close()
+        return True
 
     @property
     def data(self):
