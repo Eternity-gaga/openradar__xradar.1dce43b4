@@ -3345,13 +3345,13 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
         cmp_msb = np.sign(cmp_val) == -1
         if cmp_msb:
             # prevent OverflowError in numpy 2
-            cmp_val = cmp_val + 32767 + 1
+            cmp_val = 1 + cmp_val + 32767
         if self._debug:
             print(
                 "--- Sub CMP Code:",
                 cmp_msb,
                 cmp_val,
-                self._rh.recpos - 1,
+                1 - self._rh.recpos,
                 self._rh.recpos,
             )
         return cmp_msb, cmp_val
