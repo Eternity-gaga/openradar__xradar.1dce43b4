@@ -118,8 +118,6 @@ class DataMetFile:
         labels = np.array(labels, ndmin=1)
         # Iterate over the labels and values, appending values to the appropriate label key
         parameters = defaultdict(list)
-        for label, value in zip(labels, values):
-            parameters[label.strip()].append(value.strip())
         parameters = dict(parameters)
         # Convert lists with a single element to individual values
         parameters = {
