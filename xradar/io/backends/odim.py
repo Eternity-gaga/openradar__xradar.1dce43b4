@@ -710,12 +710,6 @@ class OdimStore(AbstractDataStore):
     def substore(self):
         if self._substore is None:
             with self._manager.acquire_context(False) as root:
-                subgroups = [
-                    "/".join([self._group, k])
-                    for k in root[self._group].groups
-                    # get data and quality groups
-                    if "data" or "quality" in k
-                ]
                 substore = []
                 substore.extend(
                     [
@@ -727,7 +721,6 @@ class OdimStore(AbstractDataStore):
                         for group in subgroups
                     ]
                 )
-                self._substore = substore
 
         return self._substore
 
