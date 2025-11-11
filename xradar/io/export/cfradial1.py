@@ -76,14 +76,21 @@ def _main_info_mapper(dtree):
     xarray.Dataset
         Dataset containing the mapped radar information.
     """
-    dataset = dtree.root.to_dataset()
-    dataset = dataset.drop_vars("sweep_group_name", errors="ignore")
-
-    # Rename "sweep_fixed_angle" to "fixed_angle" if it exists
-    if "sweep_fixed_angle" in dataset:
-        dataset = dataset.rename({"sweep_fixed_angle": "fixed_angle"})
-
-    return dataset
+    # Get the root dataset from the datatree
+    root_ds = dtree.to_dataset()
+    
+    # Drop coordinates that should be handled elsewhere
+    drop_coords = ["latitude", "longitude", "altitude", "spatial_ref", "crs_wkt"]
+    root_ds = root_ds.drop_vars(drop_coords, errors="ignore")
+    
+    # Drop variables that are sweep-specific (handled by _sweep_info_mapper)
+    drop_vars = [
+        "sweep_number", "sweep_mode", "fixed_angle", 
+        "sweep_start_ray_index", "sweep_end_ray_index"
+    ]
+    root_ds = root_ds.drop_vars(drop_vars, errors="ignore")
+    
+    return root_ds
 
 
 def _variable_mapper(dtree, dim0=None):
@@ -108,32 +115,6 @@ def _variable_mapper(dtree, dim0=None):
     if "fixed_angle" in vol_info:
         vol_info = vol_info.drop_vars("fixed_angle")
     sweep_datasets = []
-    for grp in dtree.groups:
-        if "sweep" in grp:
-            data = dtree[grp].to_dataset()
-
-            # handling first dimension
-            if dim0 is None:
-                dim0 = (
-                    "elevation"
-                    if data.sweep_mode.load().astype(str) == "rhi"
-                    else "azimuth"
-                )
-                if dim0 not in data.dims:
-                    dim0 = "time"
-                    assert dim0 in data.dims
-
-            # swap dims, if needed
-            if dim0 != "time" and dim0 in data.dims:
-                data = data.swap_dims({dim0: "time"})
-
-            # sort in any case
-            data = data.sortby("time")
-
-            data = data.drop_vars(["x", "y", "z"], errors="ignore")
-
-            # Convert to a dataset and append to the list
-            sweep_datasets.append(data)
 
     result_dataset = xr.concat(
         sweep_datasets,
