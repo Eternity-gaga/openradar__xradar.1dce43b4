@@ -3836,18 +3836,44 @@ class IrisStore(AbstractDataStore):
         return self._acquire()
 
     def open_store_variable(self, name, var):
-        dim = self.root.first_dimension
+        """Create an xarray Variable for the given data field.
 
+        Parameters
+        ----------
+        name : str
+            Name of the variable to create.
+        var : dict
+            Dictionary containing variable metadata from the IRIS file.
+
+        Returns
+        -------
+        xarray.Variable
+            Variable containing the data and attributes.
+        """
         data = indexing.LazilyOuterIndexedArray(IrisArrayWrapper(self, name, var))
-        encoding = {"group": self._group, "source": self._filename}
-
-        mname = iris_mapping.get(name, name)
-        mapping = sweep_vars_mapping.get(mname, {})
-        attrs = {key: mapping[key] for key in moment_attrs if key in mapping}
-        attrs["coordinates"] = (
-            "elevation azimuth range latitude longitude altitude time"
-        )
-        return mname, Variable((dim, "range"), data, attrs, encoding)
+    
+        # Get attributes based on variable name
+        if name in iris_mapping:
+            attrs = moment_attrs(iris_mapping[name])
+        elif name in ["azimuth", "elevation", "dtime", "dtime_ms"]:
+            # These are coordinate variables, handled separately
+            attrs = {}
+        else:
+            attrs = moment_attrs(name)
+    
+        # Handle special cases
+        if name == "DB_XHDR":
+            attrs["description"] = "Extended header data"
+    
+        encoding = {"group": self._group}
+    
+        # Determine dimensions
+        if name in ["azimuth", "elevation", "dtime", "dtime_ms"]:
+            dims = (self.root.first_dimension,)
+        else:
+            dims = (self.root.first_dimension, "range")
+    
+        return Variable(dims, data, attrs, encoding)
 
     def open_store_coordinates(self, var):
         azimuth = indexing.LazilyOuterIndexedArray(
