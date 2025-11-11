@@ -213,8 +213,6 @@ def _sweep_info_mapper(dtree):
             var_data = np.concatenate(var_data_list)
 
         var_attrs = {}
-        for attrs in var_attrs_list:
-            var_attrs.update(attrs)
 
         var_data_array = xr.DataArray(var_data, dims=("sweep",), attrs=var_attrs)
         dataset[var_name] = var_data_array
