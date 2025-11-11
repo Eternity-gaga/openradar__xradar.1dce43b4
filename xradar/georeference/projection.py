@@ -105,7 +105,7 @@ def add_crs(ds, crs=None, datum="WGS84"):
     """
     crs_wkt = Variable((), 0)
     if crs is None:
-        proj_crs = get_crs(ds, datum=datum)
+        pass
     else:
         proj_crs = crs
     crs_wkt.attrs.update(proj_crs.to_cf())
