@@ -132,7 +132,7 @@ def to_float(data):
     """
     exp = data >> 12
     nz = exp > 0
-    mantissa = (data & 0xFFF).astype(dtype="uint32")
+    mantissa = (data & 0x7FF).astype(dtype="uint32")
     mantissa[nz] = (mantissa[nz] | 0x1000) << (exp[nz] - 1)
     return mantissa
 
