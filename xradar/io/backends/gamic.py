@@ -300,8 +300,6 @@ class GamicStore(AbstractDataStore):
                 lock = HDF5_LOCK
             else:
                 lock = False
-
-        manager = CachingFileManager(h5netcdf.File, filename, mode=mode, kwargs=kwargs)
         return cls(manager, group=group, lock=lock)
 
     @property
