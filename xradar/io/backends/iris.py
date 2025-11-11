@@ -3725,7 +3725,7 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
         lat = ing_conf["latitude_radar"]
         lon = lon if lon <= 180 else lon - 360
         # todo: is this correct for southern latitudes?
-        lat = lat if lat <= 180 else lon - 360
+        lat = lat if lat <= 180 else lon + 360
 
         return (
             lon,
