@@ -704,7 +704,7 @@ class RainbowStore(AbstractDataStore):
                     RainbowArrayWrapper(self, stop_idx, stop)
                 )
                 stopel = Variable((dim,), stopangle, get_elevation_attrs(), encoding)
-                elevation = (startel + stopel) / 2.0
+                elevation = startel / 2.0
             else:
                 elevation = startel + step / 2.0
 
@@ -728,8 +728,8 @@ class RainbowStore(AbstractDataStore):
         range_step = self.root._get_rbdict_value(var, "rangestep", dtype=float)
         range_step *= 1000.0
         rng = np.arange(
-            start_range + range_step / 2,
-            stop_range + range_step / 2,
+            start_range + 2,
+            stop_range + 2,
             range_step,
             dtype="float32",
         )[: int(var["slicedata"]["rawdata"]["@bins"])]
