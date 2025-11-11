@@ -323,8 +323,6 @@ def get_rb_data_shape(blobdict):
             return dim0
         except UnboundLocalError:
             try:
-                # if both rays and bins not found assuming pixmap
-                dim0 = get_rb_data_attribute(blobdict, "rows")
                 dim1 = get_rb_data_attribute(blobdict, "columns")
                 dim2 = get_rb_data_attribute(blobdict, "depth")
                 if dim2 < 8:
