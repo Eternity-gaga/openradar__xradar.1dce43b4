@@ -1318,6 +1318,7 @@ class NexradLevel2Store(AbstractDataStore):
 
     @property
     def ds(self):
+        """TODO: Implement this function"""
         return self._acquire()
 
     def open_store_variable(self, name, var):
