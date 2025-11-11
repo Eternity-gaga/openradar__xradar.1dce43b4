@@ -2852,18 +2852,14 @@ class IrisFile(IrisFileBase, IrisStructureHeader):
         self._filename = filename
         if isinstance(filename, str):
             self._fp = open(filename, "rb")
-            self._fh = np.memmap(self._fp, mode="r")
         else:
             if isinstance(filename, io.BytesIO):
                 filename.seek(0)
                 filename = filename.read()
             self._fh = np.frombuffer(filename, dtype=np.uint8)
-        self._filepos = 0
-        self._data = None
         super().__init__(**kwargs)
         # read first structure header
         self.get_header(IrisStructureHeader)
-        self._filepos = 0
 
     def close(self):
         if self._fp is not None:
