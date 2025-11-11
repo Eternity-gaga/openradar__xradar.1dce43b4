@@ -238,12 +238,6 @@ def _get_required_root_dataset(ls_ds, optional=True):
     remove_root &= data_var
     root = [sweep.drop_vars(remove_root) for sweep in ls_ds]
     root_vars = {x for xs in [sweep.variables.keys() for sweep in root] for x in xs}
-    # rename variables
-    # todo: find a more easy method not iterating over all variables
-    for k in root_vars:
-        rename = optional_root_vars.get(k, None)
-        if rename:
-            root = [sweep.rename_vars({k: rename}) for sweep in root]
 
     ds_vars = [sweep[root_vars] for sweep in ls_ds]
     _vars = xr.concat(ds_vars, dim="sweep").reset_coords()
