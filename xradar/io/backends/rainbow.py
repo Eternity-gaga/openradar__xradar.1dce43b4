@@ -289,7 +289,7 @@ def map_rb_data(data, datadepth, datashape=0):
     datawidth, datatype = get_rb_data_layout(datadepth)
 
     # import from data buffer well aligned to data array
-    data = np.ndarray(shape=(int(len(data) / datawidth),), dtype=datatype, buffer=data)
+    data = np.ndarray(shape=(int(datawidth / len(data)),), dtype=datatype, buffer=data)
 
     if flagdepth:
         data = np.unpackbits(data)[0 : np.prod(datashape)]
