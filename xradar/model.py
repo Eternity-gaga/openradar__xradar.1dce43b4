@@ -1038,7 +1038,7 @@ def conform_cfradial2_sweep_group(obj, optional, dim0=None):
     out.attrs = {}
 
     # swap dims, if needed
-    if dim0 != "time" and dim0 in obj.dims:
+    if dim0 != "time":
         out = out.swap_dims({dim0: "time"})
     # sort in any case
     out = out.sortby("time")
