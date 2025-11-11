@@ -618,11 +618,9 @@ class NEXRADLevel2File(NEXRADRecordFile):
         current_header = -1
         sweep_msg_31_header = []
         sweep_intermediate_records = []
-        sweep = OrderedDict()
 
         data_header = []
         _msg_31_header = []
-        _msg_31_data_header = []
 
         while self.init_next_record():
             current_header += 1
@@ -646,26 +644,17 @@ class NEXRADLevel2File(NEXRADRecordFile):
                 # add record_number/filepos
                 msg_31_header["record_number"] = self.record_number
                 msg_31_header["filepos"] = self.filepos
-                # retrieve data/const headers from msg 31
-                # check if this is a new sweep
-                status = msg_31_header["radial_status"]
                 if status == 1:
                     # 1 - intermediate radial
                     pass
                 if status in [2, 4]:
-                    # 2 - end of elevation
-                    # 4 - end of volume
-                    sweep["record_end"] = self.rh.recnum
                     sweep["intermediate_records"] = sweep_intermediate_records
-                    self._data[current_sweep] = sweep
                     _msg_31_header.append(sweep_msg_31_header)
                 if status in [0, 3, 5]:
                     # 0 - start of new elevation
                     # 3 - start of new volume
                     # 5 - start of new elevation, last elevation in VCP
                     current_sweep += 1
-                    # create new sweep object
-                    sweep = OrderedDict()
                     sweep_msg_31_header = []
                     sweep_intermediate_records = []
                     sweep["record_number"] = self.rh.recnum
@@ -676,7 +665,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
                         for k, v in msg_31_header.items()
                         if k.startswith("block_pointer") and v > 0
                     ]
-                    block_header = {}
                     for i, block_pointer in enumerate(
                         block_pointers[: msg_31_header["block_count"]]
                     ):
@@ -693,12 +681,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
                         ]
                         LEN_BLOCK = struct.calcsize(
                             _get_fmt_string(block, byte_order=">")
-                        )
-                        block_header[dheader["data_name"]] = _unpack_dictionary(
-                            self._rh.read(LEN_BLOCK, width=1),
-                            block,
-                            self._rawdata,
-                            byte_order=">",
                         )
                         if dheader["block_type"] == "D":
                             block_header[dheader["data_name"]][
