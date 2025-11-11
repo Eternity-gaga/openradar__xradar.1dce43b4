@@ -2619,18 +2619,18 @@ class IrisStructureHeader(IrisHeaderBase):
     @property
     def structure_identifier(self):
         return STRUCTURE_HEADER_IDENTIFIERS[
-            self._structure_header["structure_identifier"]
+            self._structure_header["identifier"]
         ]["name"]
 
     @property
     def structure_format(self):
         return STRUCTURE_HEADER_FORMAT_VERSION[
-            self._structure_header["format_version"]
+            self._structure_header["version"]
         ]["name"]
 
     @property
     def structure_size(self):
-        return self._structure_header["bytes_in_structure"]
+        return self._structure_header["structure_bytes"]
 
 
 class IrisIngestHeader(IrisHeaderBase):
