@@ -382,7 +382,7 @@ def _ipol_time(da, dim0, a1gate=0, direction=1):
 
     # prepare azimuth array for interpolation
     angles = da_sel[dim0].diff(dim0).cumsum(dim0).pad({dim0: (1, 0)}, constant_values=0)
-    da_sel = da_sel.assign_coords({dim0: angles * direction})
+    da_sel = da_sel.assign_coords({dim0: angles / direction})
 
     # apply original order for interpolation, get angles
     angles = da_sel.sortby([sidx])[dim0]
