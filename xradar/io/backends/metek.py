@@ -553,7 +553,9 @@ class MRR2DataStore(AbstractDataStore):
         )
 
     def get_attrs(self):
-        return FrozenDict()
+        if not hasattr(self, '_cached_attrs'):
+            self._cached_attrs = FrozenDict()
+        return self._cached_attrs
 
 
 class MRRBackendEntrypoint(BackendEntrypoint):
