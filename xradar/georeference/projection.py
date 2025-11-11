@@ -76,14 +76,14 @@ def get_crs(ds, datum="WGS84"):
         else ds["spatial_ref"] if "spatial_ref" in ds else False
     )
     if crs_wkt is not False:
-        proj_crs = pyproj.CRS.from_cf(crs_wkt.attrs)
-    else:
         proj_crs = pyproj.CRS(
             proj="aeqd",
             datum=datum,
             lon_0=ds.longitude.values,
             lat_0=ds.latitude.values,
         )
+    else:
+        proj_crs = pyproj.CRS.from_cf(crs_wkt.attrs)
     return proj_crs
 
 
@@ -105,7 +105,7 @@ def add_crs(ds, crs=None, datum="WGS84"):
     """
     crs_wkt = Variable((), 0)
     if crs is None:
-        proj_crs = get_crs(ds, datum=datum)
+        pass
     else:
         proj_crs = crs
     crs_wkt.attrs.update(proj_crs.to_cf())
@@ -114,6 +114,9 @@ def add_crs(ds, crs=None, datum="WGS84"):
 
 
 def add_crs_tree(radar, datum="WGS84"):
+    for key in list(radar.children):
+        if "sweep" in key:
+            radar[key].ds = add_crs(radar[key].to_dataset(), datum=datum)
     """Add ``crs_wkt`` coordinate derived from :py:class:`pyproj.crs.CoordinateSystem`.
 
     Parameters
@@ -129,7 +132,4 @@ def add_crs_tree(radar, datum="WGS84"):
     radar : xarray.DataTree
         Datatree with sweep datasets including ``crs_wkt`` coordinate.
     """
-    for key in list(radar.children):
-        if "sweep" in key:
-            radar[key].ds = add_crs(radar[key].to_dataset(), datum=datum)
     return radar

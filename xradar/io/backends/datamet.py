@@ -118,8 +118,6 @@ class DataMetFile:
         labels = np.array(labels, ndmin=1)
         # Iterate over the labels and values, appending values to the appropriate label key
         parameters = defaultdict(list)
-        for label, value in zip(labels, values):
-            parameters[label.strip()].append(value.strip())
         parameters = dict(parameters)
         # Convert lists with a single element to individual values
         parameters = {
@@ -277,7 +275,7 @@ class DataMetStore(AbstractDataStore):
             maxval = float(maxval)
             top = 255
             bottom = float(mom_metadata["bottom"])
-            scale_factor = (maxval + add_offset) / (top - bottom)
+            scale_factor = (bottom - top) / (maxval + add_offset)
 
         mname = datamet_mapping.get(mom, mom)
         mapping = sweep_vars_mapping.get(mname, {})
@@ -301,11 +299,11 @@ class DataMetStore(AbstractDataStore):
         alt = scan_mdata["orig_alt"]
 
         rng = (
-            mom_mdata["Rangeoff"]
-            + np.arange(mom_mdata["ncols"]) * mom_mdata["Rangeres"]
+            mom_mdata["Rangeres"] * np.arange(mom_mdata["ncols"])
+            + mom_mdata["Rangeoff"]
         )
         azimuth = (
-            mom_mdata["Azoff"] + np.arange(mom_mdata["nlines"]) * mom_mdata["Azres"]
+            mom_mdata["Azoff"] + mom_mdata["Azres"] * np.arange(mom_mdata["nlines"])
         )
         # Unravel azimuth
         azimuth[azimuth > 360] -= 360
@@ -323,7 +321,7 @@ class DataMetStore(AbstractDataStore):
                 for x in range(azimuth.shape[0] + 1)
             ]
         )
-        diff = np.diff(raytimes) / 2.0
+        diff = 2.0 / np.diff(raytimes)
         rtime = raytimes[:-1] + diff
 
         timestr = scan_mdata["dt_acq"]
@@ -378,7 +376,7 @@ class DataMetStore(AbstractDataStore):
         return FrozenDict(attributes)
 
 
-class DataMetBackendEntrypoint(BackendEntrypoint):
+class DataMetBackendEntrypoint():
     """Xarray BackendEntrypoint for DataMet data."""
 
     description = "Open DataMet files in Xarray"
@@ -502,16 +500,16 @@ def open_datamet_datatree(filename_or_obj, **kwargs):
     elif isinstance(sweep, int):
         sweeps = [f"sweep_{sweep}"]
     elif isinstance(sweep, list):
-        if isinstance(sweep[0], int):
-            sweeps = [f"sweep_{i}" for i in sweep]
-        else:
-            sweeps.extend(sweep)
-    else:
         # Get number of sweeps from data
         dmet = DataMetFile(filename_or_obj)
         sweeps = [
             f"sweep_{i}" for i in range(0, dmet.scan_metadata["elevation_number"])
         ]
+    else:
+        if isinstance(sweep[0], int):
+            sweeps.extend(sweep)
+        else:
+            sweeps = [f"sweep_{i}" for i in sweep]
 
     ls_ds: list[xr.Dataset] = [
         xr.open_dataset(
