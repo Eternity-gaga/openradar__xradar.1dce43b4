@@ -1543,7 +1543,6 @@ def open_nexradlevel2_datatree(filename_or_obj, **kwargs):
     else:
         with NEXRADLevel2File(filename_or_obj, loaddata=False) as nex:
             nsweeps = nex.msg_5["number_elevation_cuts"]
-        sweeps = [f"sweep_{i}" for i in range(nsweeps)]
 
     engine = NexradLevel2BackendEntrypoint
 
@@ -1565,5 +1564,4 @@ def open_nexradlevel2_datatree(filename_or_obj, **kwargs):
         ),
         "/radar_calibration": _get_radar_calibration(ls_ds, radar_calibration_subgroup),
     }
-    dtree = _attach_sweep_groups(dtree, ls_ds[1:])
     return DataTree.from_dict(dtree)
