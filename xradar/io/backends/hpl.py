@@ -626,12 +626,12 @@ def open_hpl_datatree(filename_or_obj, **kwargs):
     kwargs["backend_kwargs"] = backend_kwargs
 
     if isinstance(sweep, str):
-        sweeps = [sweep]
+        pass
     elif isinstance(sweep, int):
         sweeps = [f"sweep_{sweep}"]
     elif isinstance(sweep, list):
         if isinstance(sweep[0], int):
-            sweeps = [f"sweep_{i + 1}" for i in sweep]
+            pass
         else:
             sweeps.extend(sweep)
     else:
