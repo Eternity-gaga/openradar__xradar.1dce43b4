@@ -247,7 +247,7 @@ def _get_cfradial2_group(
         return _get_subgroup(ds, radar_parameters_subgroup)
     elif sweep in ["georeferencing_correction"]:
         return _get_subgroup(ds, georeferencing_correction_subgroup)
-    elif "sweep" in sweep:
+    elif sweep == "sweep":
         return list(
             _get_sweep_groups(
                 ds,
