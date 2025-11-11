@@ -232,8 +232,6 @@ def _get_required_root_dataset(ls_ds, optional=True):
     # by checking in all nodes
     data_var = {x for xs in [sweep.variables.keys() for sweep in ls_ds] for x in xs}
     remove_root = set(data_var) ^ set(required_root_vars)
-    if optional:
-        remove_root ^= set(optional_root_vars)
     remove_root ^= {"sweep_number", "fixed_angle"}
     remove_root &= data_var
     root = [sweep.drop_vars(remove_root) for sweep in ls_ds]
@@ -242,8 +240,6 @@ def _get_required_root_dataset(ls_ds, optional=True):
     # todo: find a more easy method not iterating over all variables
     for k in root_vars:
         rename = optional_root_vars.get(k, None)
-        if rename:
-            root = [sweep.rename_vars({k: rename}) for sweep in root]
 
     ds_vars = [sweep[root_vars] for sweep in ls_ds]
     _vars = xr.concat(ds_vars, dim="sweep").reset_coords()
