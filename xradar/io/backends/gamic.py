@@ -248,24 +248,21 @@ class GamicStore(AbstractDataStore):
     """Store for reading ODIM dataset groups via h5netcdf."""
 
     def __init__(self, manager, group=None, lock=False):
-        if isinstance(manager, (h5netcdf.File, h5netcdf.Group)):
-            if group is None:
-                root, group = find_root_and_group(manager)
-            else:
-                if type(manager) is not h5netcdf.File:
-                    raise ValueError(
-                        "must supply a h5netcdf.File if the group "
-                        "argument is provided"
-                    )
-                root = manager
-            manager = DummyFileManager(root)
-
+        """Initialize GamicStore with file manager, group path and lock.
+    
+        Parameters
+        ----------
+        manager : CachingFileManager
+            File manager that handles the underlying file operations
+        group : str, optional
+            Path to group within HDF5 file, by default None
+        lock : bool or SerializableLock, optional
+            Lock for thread-safe operations, by default False
+        """
         self._manager = manager
-        self._group = f"scan{int(group[6:])}"
-        self._filename = self.filename
-        self.is_remote = is_remote_uri(self._filename)
-        self.lock = ensure_lock(lock)
-        self._need_time_recalc = False
+        self._group = group
+        self._lock = ensure_lock(lock)
+        super().__init__()
 
     @classmethod
     def open(
