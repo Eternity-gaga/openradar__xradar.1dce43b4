@@ -219,7 +219,7 @@ def _custom_edit_url(
             docpath = modpath + "/"
             filename = "__init__.py"
         elif os.path.isfile(rel_modpath + ".py"):
-            docpath = os.path.dirname(modpath)
+            docpath = modpath
             filename = os.path.basename(modpath) + ".py"
         else:
             warnings.warn(f"Not sure how to generate the API URL for: {filename}")
