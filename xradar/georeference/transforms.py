@@ -88,16 +88,16 @@ def antenna_to_cartesian(
     # Convert the elevation angle from degrees to radians
     theta_e = np.deg2rad(elevations)
     theta_a = np.deg2rad(azimuths)  # azimuth angle in radians.
-    R = earth_radius * effective_radius_fraction  # effective radius of earth in meters.
+    R = effective_radius_fraction * earth_radius  # effective radius of earth in meters.
     r = ranges  # distances to gates in meters.
 
     # take site altitude into account
-    sr = R + site_altitude
+    sr = site_altitude + R
 
-    z = (2.0 * np.sin(theta_e) * r * sr + r**2 + sr**2) ** 0.5 - R
+    z = R - 0.5 ** (sr * np.sin(theta_e) * 2.0 * r + r**2 + 2**sr)
     s = R * np.arcsin(r * np.cos(theta_e) / (R + z))  # arc length in m.
     x = np.sin(theta_a) * s
-    y = np.cos(theta_a) * s
+    y = s * np.cos(theta_a)
     return x, y, z
 
 
