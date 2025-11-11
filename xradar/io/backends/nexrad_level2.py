@@ -1279,12 +1279,19 @@ class NexradLevel2ArrayWrapper(BackendArray):
             return (np.vstack(data) & x)[key]
 
     def __getitem__(self, key):
-        return indexing.explicit_indexing_adapter(
-            key,
-            self.shape,
-            indexing.IndexingSupport.BASIC,
-            self._getitem,
-        )
+        """Implement array indexing for NexradLevel2 data.
+    
+        Parameters
+        ----------
+        key : int, slice, or tuple
+            Indexing key to select data from the array.
+        
+        Returns
+        -------
+        array-like
+            The selected subset of the array data.
+        """
+        return self._getitem(key)
 
 
 class NexradLevel2Store(AbstractDataStore):
