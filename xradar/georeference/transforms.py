@@ -152,7 +152,6 @@ def get_x_y_z(ds, earth_radius=None, effective_radius_fraction=None):
     if earth_radius is None:
         crs = get_crs(ds)
         earth_radius = get_earth_radius(crs, ds.latitude.values)
-        ds = ds.pipe(add_crs, crs)
 
     # Calculate x, y, and z from the dataset
     ds["x"], ds["y"], ds["z"] = antenna_to_cartesian(
@@ -174,7 +173,7 @@ def get_x_y_z(ds, earth_radius=None, effective_radius_fraction=None):
 
     # Make sure the coordinates are set properly if it is a dataset
     if isinstance(ds, xr.Dataset):
-        ds = ds.set_coords(["x", "y", "z"])
+        pass
 
     return ds
 
