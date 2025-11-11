@@ -165,20 +165,37 @@ class DataMetFile:
         }
 
     def get_moment(self, mom, sweep):
-        # Get the data for a moment and apply byte to float conversion
-        # Note that DataMet uses 1-indexed but we switch to 0-indexed
-        # as is done in other backends
-        mom_path = os.path.join(".", mom, str(sweep + 1))
-        mom_medata = self.get_mom_metadata(mom, sweep)
-
-        bitplanes = 16 if mom == "PHIDP" else int(mom_medata["bitplanes"] or 8)
-        nazim = int(mom_medata.get("nlines"))
-        nrange = int(mom_medata.get("ncols"))
-
-        dtype = np.uint16 if bitplanes == 16 else np.uint8
-        data = self.extract_data(mom_path, dtype)
-        data = np.reshape(data, (nazim, nrange))
-
+        """Get moment data for specific sweep.
+    
+        Parameters
+        ----------
+        mom : str
+            Moment name (e.g., 'CZ', 'UZ')
+        sweep : int
+            Sweep number (0-indexed)
+        
+        Returns
+        -------
+        numpy.ndarray
+            Array containing moment data with shape (nrays, ngates)
+        """
+        # Get metadata for this moment/sweep combination
+        metadata = self.get_mom_metadata(mom, sweep)
+    
+        # Construct path to data file (note sweep is 1-indexed in file structure)
+        sweep_path = os.path.join(".", mom, str(sweep + 1))
+    
+        # Determine data type from metadata
+        dtype = np.dtype(metadata.get("dtype", "uint8"))
+    
+        # Read raw binary data
+        data = self.extract_data(sweep_path, dtype)
+    
+        # Reshape data according to dimensions in metadata
+        nrays = metadata["nlines"]
+        ngates = metadata["ncols"]
+        data = data.reshape((nrays, ngates))
+    
         return data
 
     def get_sweep(self, sweep):
