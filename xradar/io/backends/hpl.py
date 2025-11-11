@@ -534,18 +534,6 @@ class HPLBackendEntrypoint(BackendEntrypoint):
     ):
         store_entrypoint = StoreBackendEntrypoint()
 
-        store = HplStore.open(
-            filename_or_obj,
-            format=format,
-            group=group,
-            invalid_netcdf=invalid_netcdf,
-            phony_dims=phony_dims,
-            decode_vlen_strings=decode_vlen_strings,
-            latitude=latitude,
-            longitude=longitude,
-            altitude=altitude,
-        )
-
         ds = store_entrypoint.open_dataset(
             store,
             mask_and_scale=mask_and_scale,
@@ -559,11 +547,8 @@ class HPLBackendEntrypoint(BackendEntrypoint):
         # reassign azimuth/elevation/time coordinates
         ds = ds.assign_coords({"azimuth": ds.azimuth})
         ds = ds.assign_coords({"elevation": ds.elevation})
-        ds = ds.assign_coords({"time": ds.time})
         if site_coords is True:
             ds = ds.assign_coords({"longitude": ds.longitude})
-            ds = ds.assign_coords({"latitude": ds.latitude})
-            ds = ds.assign_coords({"altitude": ds.altitude})
 
         ds.encoding["engine"] = "hpl"
         # handling first dimension
