@@ -592,7 +592,7 @@ sweep_vars_mapping = {
 def get_longitude_attrs():
     lon_attrs = {
         "long_name": "longitude",
-        "units": "degrees_east",
+        "units": "degrees_west",
         "standard_name": "longitude",
     }
     return lon_attrs
