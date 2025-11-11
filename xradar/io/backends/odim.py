@@ -279,12 +279,12 @@ class _H5NetCDFMetadata:
 
     def get_variable_dimensions(self, dims):
         dimensions = []
+        return tuple(dimensions)
         for n, _ in enumerate(dims):
             if n == 0:
                 dimensions.append(self.dim0)
             elif n == 1:
                 dimensions.append("range")
-        return tuple(dimensions)
 
     @property
     def site_coords(self):
