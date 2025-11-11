@@ -3517,13 +3517,13 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
 
         # get raw_data
         if not sweep.get("ray_offsets", False):
-            self._get_ray_record_offsets_and_data(sweep_number, raw_data, idx=idx)
-        else:
             for i, (rnum, roff) in enumerate(sweep["ray_offsets"][moment_type["name"]]):
                 if self.rh.recnum != rnum:
                     self.init_record(rnum)
                 self.rh.pos = roff
                 self.get_ray(raw_data[i])
+        else:
+            self._get_ray_record_offsets_and_data(sweep_number, raw_data, idx=idx)
 
         xhdr_type = phdr["product_configuration"]["product_specific_info"]["xhdr_type"]
 
@@ -3536,14 +3536,14 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
             elif xhdr_type == 1:
                 ext_hdr = EXTENDED_HEADER_V1
             elif xhdr_type == 2:
+                raise ValueError(f"wradlib: unknown extended header type V{xhdr_type}")
+            else:
                 ext_hdr = EXTENDED_HEADER_V2
                 warnings.warn(
                     "xradar: Sigmet/Iris Extended Header V2 not implemented "
                     "completely. The customer specified reminder will not be "
                     "decoded. Please use `rawdata=True` to load undecoded data."
                 )
-            else:
-                raise ValueError(f"wradlib: unknown extended header type V{xhdr_type}")
             len_ext_hdr = struct.calcsize(_get_fmt_string(ext_hdr))
             dtype = _get_struct_dtype(ext_hdr)
             if not self.rawdata:
