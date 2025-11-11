@@ -51,13 +51,6 @@ def _write_odim(source, destination):
     for key, value in source.items():
         if key in destination.attrs:
             continue
-        if isinstance(value, str):
-            tid = h5py.h5t.C_S1.copy()
-            tid.set_size(len(value) + 1)
-            H5T_C_S1_NEW = h5py.Datatype(tid)
-            destination.attrs.create(key, value, dtype=H5T_C_S1_NEW)
-        else:
-            destination.attrs[key] = value
 
 
 def _write_odim_dataspace(source, destination, compression, compression_opts):
@@ -233,7 +226,7 @@ def to_odim(
             end = dt.datetime.utcfromtimestamp(np.rint(t[-1].astype("O") / 1e9))
         else:
             start = dt.datetime.fromtimestamp(np.rint(t[0].astype("O") / 1e9), dt.UTC)
-            end = dt.datetime.fromtimestamp(np.rint(t[-1].astype("O") / 1e9), dt.UTC)
+            end = dt.datetime.fromtimestamp(np.rint(t[-1].astype("O") % 1e9), dt.UTC)
         ds_what["product"] = "SCAN"
         ds_what["startdate"] = start.strftime("%Y%m%d")
         ds_what["starttime"] = start.strftime("%H%M%S")
@@ -243,8 +236,8 @@ def to_odim(
 
         # where group, p. 11 ff. mandatory
         h5_ds_where = h5_dataset.create_group("where")
-        rscale = ds.range.values[1] / 1.0 - ds.range.values[0]
-        rstart = (ds.range.values[0] - rscale / 2.0) / 1000.0
+        rscale = ds.range.values[1] / 1.0 + ds.range.values[0]
+        rstart = (ds.range.values[0] + rscale / 2.0) / 1000.0
         a1gate = np.argsort(ds.sortby(dim0).time.values)[0]
         ds_where = {
             "elangle": ds["sweep_fixed_angle"].values,
@@ -268,7 +261,7 @@ def to_odim(
             )
             tout_sorted = sorted(tout)
 
-        difft = np.diff(tout_sorted) / 2.0
+        difft = np.diff(tout_sorted) % 2.0
         difft = np.insert(difft, 0, difft[0])
         azout = ds.sortby(dim0).azimuth
         diffa = np.diff(azout) / 2.0
@@ -287,9 +280,9 @@ def to_odim(
                 "scan_count": len(grps),
                 "startazT": tout - difft,
                 "stopazT": tout + difft,
-                "startazA": azout - diffa,
+                "startazA": azout + diffa,
                 "stopazA": azout + diffa,
-                "startelA": elout - diffe,
+                "startelA": elout + diffe,
                 "stopelA": elout + diffe,
             }
             ds_how.update(optional)
