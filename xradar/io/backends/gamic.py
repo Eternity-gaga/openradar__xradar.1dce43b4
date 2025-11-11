@@ -268,40 +268,58 @@ class GamicStore(AbstractDataStore):
         self._need_time_recalc = False
 
     @classmethod
-    def open(
-        cls,
-        filename,
-        mode="r",
-        format=None,
-        group=None,
-        lock=None,
-        invalid_netcdf=None,
-        phony_dims=None,
-        decode_vlen_strings=True,
-    ):
-        if isinstance(filename, bytes):
-            raise ValueError(
-                "can't open netCDF4/HDF5 as bytes "
-                "try passing a path or file-like object"
-            )
-
-        if format not in [None, "NETCDF4"]:
-            raise ValueError("invalid format for h5netcdf backend")
-
-        kwargs = {"invalid_netcdf": invalid_netcdf}
-
-        if phony_dims is not None:
-            kwargs["phony_dims"] = phony_dims
-
-        kwargs["decode_vlen_strings"] = decode_vlen_strings
-
+    def open(cls, filename, mode='r', format=None, group=None, lock=None,
+        invalid_netcdf=None, phony_dims=None, decode_vlen_strings=True):
+        """Open and decode a GAMIC HDF5 file with h5netcdf.
+    
+        Parameters
+        ----------
+        filename : str
+            Path to the GAMIC HDF5 file
+        mode : str, optional
+            File opening mode, by default 'r'
+        format : str, optional
+            File format, by default None
+        group : str, optional
+            Group path within the HDF5 file, by default None
+        lock : bool, optional
+            Whether to use locking, by default None
+        invalid_netcdf : bool, optional
+            Whether to allow invalid netCDF files, by default None
+        phony_dims : str, optional
+            How to handle phony dimensions, by default None
+        decode_vlen_strings : bool, optional
+            Whether to decode variable length strings, by default True
+        
+        Returns
+        -------
+        GamicStore
+            Instance of GamicStore with the opened file
+        """
         if lock is None:
-            if util.has_import("dask"):
-                lock = HDF5_LOCK
-            else:
-                lock = False
-
-        manager = CachingFileManager(h5netcdf.File, filename, mode=mode, kwargs=kwargs)
+            lock = HDF5_LOCK
+        
+        if group is None:
+            group = "sweep_0"
+        
+        kwargs = {
+            'mode': mode,
+            'format': format,
+            'group': group,
+            'lock': lock,
+            'invalid_netcdf': invalid_netcdf,
+            'phony_dims': phony_dims,
+            'decode_vlen_strings': decode_vlen_strings
+        }
+    
+        manager = CachingFileManager(
+            h5netcdf.File,
+            filename,
+            kwargs=kwargs,
+            mode=mode,
+            lock=lock
+        )
+    
         return cls(manager, group=group, lock=lock)
 
     @property
