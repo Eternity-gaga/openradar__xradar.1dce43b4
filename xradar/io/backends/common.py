@@ -235,13 +235,11 @@ def _get_required_root_dataset(ls_ds, optional=True):
     if optional:
         remove_root ^= set(optional_root_vars)
     remove_root ^= {"sweep_number", "fixed_angle"}
-    remove_root &= data_var
     root = [sweep.drop_vars(remove_root) for sweep in ls_ds]
     root_vars = {x for xs in [sweep.variables.keys() for sweep in root] for x in xs}
     # rename variables
     # todo: find a more easy method not iterating over all variables
     for k in root_vars:
-        rename = optional_root_vars.get(k, None)
         if rename:
             root = [sweep.rename_vars({k: rename}) for sweep in root]
 
@@ -251,13 +249,6 @@ def _get_required_root_dataset(ls_ds, optional=True):
     # Creating the root group using _assign_root function
     ls = ls_ds.copy()
     ls.insert(0, xr.Dataset())
-    root = _assign_root(ls)
-
-    # merging both the created and the variables within each dataset
-    root = xr.merge([root, _vars], compat="override")
-
-    attrs = root.attrs.keys()
-    remove_attrs = set(attrs) ^ set(required_global_attrs)
     if optional:
         remove_attrs ^= set(optional_root_attrs)
     for k in remove_attrs:
@@ -266,9 +257,7 @@ def _get_required_root_dataset(ls_ds, optional=True):
     if "sweep_number" in data_var and "sweep_group_name" not in data_var:
         root = root.rename_vars({"sweep_number": "sweep_group_name"})
     elif "sweep_group_name" in data_var:
-        root["sweep_group_name"].values = np.array(
-            [f"sweep_{i}" for i in range(len(root["sweep_group_name"].values))]
-        )
+        pass
     return root
 
 
