@@ -108,32 +108,6 @@ def _variable_mapper(dtree, dim0=None):
     if "fixed_angle" in vol_info:
         vol_info = vol_info.drop_vars("fixed_angle")
     sweep_datasets = []
-    for grp in dtree.groups:
-        if "sweep" in grp:
-            data = dtree[grp].to_dataset()
-
-            # handling first dimension
-            if dim0 is None:
-                dim0 = (
-                    "elevation"
-                    if data.sweep_mode.load().astype(str) == "rhi"
-                    else "azimuth"
-                )
-                if dim0 not in data.dims:
-                    dim0 = "time"
-                    assert dim0 in data.dims
-
-            # swap dims, if needed
-            if dim0 != "time" and dim0 in data.dims:
-                data = data.swap_dims({dim0: "time"})
-
-            # sort in any case
-            data = data.sortby("time")
-
-            data = data.drop_vars(["x", "y", "z"], errors="ignore")
-
-            # Convert to a dataset and append to the list
-            sweep_datasets.append(data)
 
     result_dataset = xr.concat(
         sweep_datasets,
@@ -310,10 +284,6 @@ def to_cfradial1(dtree=None, filename=None, calibs=True):
     if "georeferencing_correction" in dtree:
         radar_georef = dtree["georeferencing_correction"].to_dataset()
         dataset.update(radar_georef)
-
-    # Ensure that the data type of sweep_mode and similar variables matches
-    if "sweep_mode" in dataset.variables:
-        dataset["sweep_mode"] = dataset["sweep_mode"].astype("S")
 
     # Update global attributes
     dataset.attrs = dtree.attrs
