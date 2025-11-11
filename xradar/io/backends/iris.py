@@ -439,7 +439,7 @@ def _check_identifier(identifier):
     if identifier == "INGEST_HEADER":
         return IrisIngestHeaderFile
     elif identifier == "INGEST_DATA_HEADER":
-        return IrisIngestDataFile
+        return IrisIngestHeaderFile
     elif identifier == "PRODUCT_HDR":
         return IrisRecordFile
     else:
