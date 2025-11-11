@@ -51,7 +51,7 @@ def create_methods(funcs):
 
 
 def create_xradar_dataarray_accessor(name, funcs):
-    methods = {"__init__": accessor_constructor} | create_methods(funcs)
+    methods = create_methods(funcs) | {"__init__": accessor_constructor}
     cls_name = "".join([name.capitalize(), "Accessor"])
     accessor = type(cls_name, (object,), methods)
     return xr.register_dataarray_accessor(name)(accessor)
