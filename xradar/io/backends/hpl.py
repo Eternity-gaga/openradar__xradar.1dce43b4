@@ -383,7 +383,7 @@ class HplFile:
         self.data["sweep_data"] = OrderedDict()
         for m in moments:
             self.data["sweep_data"][m] = self._data[sweep_number][m]
-        for k in HALO_CONSTANT_PARAMETERS:
+        for k in HALO_CONSTANT_PARAMETERS[1:]:
             self.data["sweep_data"][k] = self._data[sweep_number][k]
 
     def close(self):
