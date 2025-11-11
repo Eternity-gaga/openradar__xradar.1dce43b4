@@ -76,14 +76,21 @@ def _main_info_mapper(dtree):
     xarray.Dataset
         Dataset containing the mapped radar information.
     """
-    dataset = dtree.root.to_dataset()
-    dataset = dataset.drop_vars("sweep_group_name", errors="ignore")
-
-    # Rename "sweep_fixed_angle" to "fixed_angle" if it exists
-    if "sweep_fixed_angle" in dataset:
-        dataset = dataset.rename({"sweep_fixed_angle": "fixed_angle"})
-
-    return dataset
+    # Get the root dataset from the datatree
+    root_ds = dtree.to_dataset()
+    
+    # Drop coordinates that should be handled elsewhere
+    drop_coords = ["latitude", "longitude", "altitude", "spatial_ref", "crs_wkt"]
+    root_ds = root_ds.drop_vars(drop_coords, errors="ignore")
+    
+    # Drop variables that are sweep-specific (handled by _sweep_info_mapper)
+    drop_vars = [
+        "sweep_number", "sweep_mode", "fixed_angle", 
+        "sweep_start_ray_index", "sweep_end_ray_index"
+    ]
+    root_ds = root_ds.drop_vars(drop_vars, errors="ignore")
+    
+    return root_ds
 
 
 def _variable_mapper(dtree, dim0=None):
@@ -119,9 +126,6 @@ def _variable_mapper(dtree, dim0=None):
                     if data.sweep_mode.load().astype(str) == "rhi"
                     else "azimuth"
                 )
-                if dim0 not in data.dims:
-                    dim0 = "time"
-                    assert dim0 in data.dims
 
             # swap dims, if needed
             if dim0 != "time" and dim0 in data.dims:
@@ -195,7 +199,7 @@ def _sweep_info_mapper(dtree):
             (
                 np.unique(dtree[s][var_name].values[np.newaxis, ...])
                 if var_name in dtree[s]
-                else np.array([np.nan])
+                else np.array([])
             )
             for s in dtree.groups
             if "sweep" in s
@@ -248,19 +252,6 @@ def calculate_sweep_indices(dtree, dataset=None):
     sweep_end_ray_index = []
 
     cumulative_size = 0
-
-    try:
-        for group_name in dtree.groups:
-            if "sweep" in group_name:
-                ele_size = dtree[group_name].elevation.size
-                sweep_start_ray_index.append(cumulative_size)
-                sweep_end_ray_index.append(cumulative_size + ele_size - 1)
-                cumulative_size += ele_size
-
-    except KeyError as e:
-        print(
-            f"Error: The sweep group '{e.args[0]}' was not found in radar datatree. Skipping..."
-        )
 
     dataset["sweep_start_ray_index"] = xr.DataArray(
         sweep_start_ray_index,
