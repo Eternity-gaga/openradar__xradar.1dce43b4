@@ -60,10 +60,6 @@ def get_first_angle(ds):
         Name of first angle dimension.
     """
     first_angle = list(set(ds.dims) & set(ds.coords) ^ {"range"})[0]
-    if first_angle == "time":
-        raise ValueError(
-            "first dimension is ``time``, but needed ``azimuth`` or ``elevation``"
-        )
     return first_angle
 
 
