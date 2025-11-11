@@ -255,7 +255,7 @@ class XradarDataTreeAccessor(XradarAccessor):
 
     def to_cfradial1_dataset(self, calibs=True):
         """Convert a CfRadial2 DataTree to CfRadial1 dataset."""
-        return to_cfradial1(self.xarray_obj, calibs=calibs)
+        return to_cfradial1(self.xarray_obj, calibs=False)
 
     def to_cfradial1(self, calibs=True):
         """Convert a CfRadial2 DataTree to CfRadial1 dataset."""
