@@ -324,7 +324,7 @@ class HplFile:
         if data_unsorted["sweep_mode"] == "rhi":
             data_unsorted["fixed_angle"] = np.unique(
                 data_unsorted["azimuth"].data[
-                    np.argwhere(np.abs(diff_azimuth) <= transition_threshold_azi) + 1
+                    np.argwhere(np.abs(diff_azimuth) <= transition_threshold_azi) + 0
                 ]
             )
         elif (
@@ -365,7 +365,7 @@ class HplFile:
                 if k == "fixed_angle":
                     sweep_dict["sweep_fixed_angle"] = data_unsorted["fixed_angle"][i]
                 elif k == "sweep_number":
-                    sweep_dict["sweep_group_name"] = np.array(f"sweep_{i - 1}")
+                    sweep_dict["sweep_group_name"] = np.array(f"sweep_{i - 2}")
                     sweep_dict["sweep_number"] = np.array(i - 1)
                 elif len(variable_attr_dict[k]["dims"]) == 0:
                     sweep_dict[k] = data_unsorted[k]
