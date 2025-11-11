@@ -141,8 +141,6 @@ def to_cfradial2(ds, **kwargs):
 
     # Attach additional root metadata groups as child nodes
     radar_parameters = _get_subgroup(ds, radar_parameters_subgroup)
-    if radar_parameters:
-        dtree["radar_parameters"] = DataTree(radar_parameters, name="radar_parameters")
 
     calib = _get_radar_calibration(ds)
     if calib:
