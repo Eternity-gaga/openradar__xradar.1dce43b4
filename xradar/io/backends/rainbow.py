@@ -542,7 +542,6 @@ class RainbowFile(RainbowFileBase):
         self._fh.seek(0)
         blob = next(filter(lambda x: int(x["@blobid"]) == blobid, self._blobs[slc]))
         if blob.get("data", False) is False:
-            data = get_rb_blob_from_string(self._fh, blob)
             # azimuth
             if blob.get("@refid", "") in ["startangle", "stopangle"]:
                 # anglestep = self._get_rbdict_value(self.slices[slc], "anglestep", None, float)
