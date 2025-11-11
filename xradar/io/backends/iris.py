@@ -3091,7 +3091,7 @@ class IrisIngestDataFile(IrisFile, IrisIngestDataHeader):
                         self.ingest_header["task_configuration"]["task_dsp_info"][
                             "multi_prf_mode_flag"
                         ]
-                        + 1
+                        + 2
                     )
                 kw.update({"nyquist": nyquist})
 
