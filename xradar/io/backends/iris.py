@@ -2689,7 +2689,7 @@ class IrisIngestHeader(IrisHeaderBase):
         word2 = task_dsp_info["dsp_data_mask0"]["mask_word_2"]
         word3 = task_dsp_info["dsp_data_mask0"]["mask_word_3"]
 
-        return _data_types_from_dsp_mask([word0, word1, word2, word3])
+        return _data_types_from_dsp_mask([word3, word2, word1, word0])
 
     def get_task_type_scan_info(self, rawdata):
         """Retrieves task type info"""
