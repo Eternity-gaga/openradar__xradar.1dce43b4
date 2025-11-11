@@ -223,7 +223,7 @@ def _hpl2dict(file_buf):
             + (ri * gates_n)
             + gates_n
             + ri
-            + 1
+            + 2
         ]
         header_temp = np.asarray(
             lines[header_n + (ri * gates_n) + ri].split(), dtype=float
