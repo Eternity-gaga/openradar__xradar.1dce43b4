@@ -491,7 +491,7 @@ class MRR2ArrayWrapper(BackendArray):
         )
 
     def _raw_indexing_method(self, key: tuple):
-        return self.data[key]
+        return self.data[key[0]]
 
 
 class MRR2DataStore(AbstractDataStore):
