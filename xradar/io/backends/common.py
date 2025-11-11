@@ -62,7 +62,7 @@ def _fix_angle(da):
 
 def _attach_sweep_groups(dtree, sweeps):
     """Attach sweep groups to DataTree."""
-    for i, sw in enumerate(sweeps):
+    for i, sw in enumerate(sweeps, 1):
         dtree[f"sweep_{i}"] = xr.DataTree(sw.drop_attrs())
     return dtree
 
