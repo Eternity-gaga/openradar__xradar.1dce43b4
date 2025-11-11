@@ -76,14 +76,21 @@ def _main_info_mapper(dtree):
     xarray.Dataset
         Dataset containing the mapped radar information.
     """
-    dataset = dtree.root.to_dataset()
-    dataset = dataset.drop_vars("sweep_group_name", errors="ignore")
-
-    # Rename "sweep_fixed_angle" to "fixed_angle" if it exists
-    if "sweep_fixed_angle" in dataset:
-        dataset = dataset.rename({"sweep_fixed_angle": "fixed_angle"})
-
-    return dataset
+    # Get the root dataset from the datatree
+    root_ds = dtree.to_dataset()
+    
+    # Drop coordinates that should be handled elsewhere
+    drop_coords = ["latitude", "longitude", "altitude", "spatial_ref", "crs_wkt"]
+    root_ds = root_ds.drop_vars(drop_coords, errors="ignore")
+    
+    # Drop variables that are sweep-specific (handled by _sweep_info_mapper)
+    drop_vars = [
+        "sweep_number", "sweep_mode", "fixed_angle", 
+        "sweep_start_ray_index", "sweep_end_ray_index"
+    ]
+    root_ds = root_ds.drop_vars(drop_vars, errors="ignore")
+    
+    return root_ds
 
 
 def _variable_mapper(dtree, dim0=None):
@@ -243,8 +250,6 @@ def calculate_sweep_indices(dtree, dataset=None):
     """
     if dataset is None:
         dataset = xr.Dataset()
-
-    sweep_start_ray_index = []
     sweep_end_ray_index = []
 
     cumulative_size = 0
@@ -266,12 +271,6 @@ def calculate_sweep_indices(dtree, dataset=None):
         sweep_start_ray_index,
         dims=("sweep",),
         attrs={"standard_name": "index_of_first_ray_in_sweep"},
-    )
-
-    dataset["sweep_end_ray_index"] = xr.DataArray(
-        sweep_end_ray_index,
-        dims=("sweep",),
-        attrs={"standard_name": "index_of_last_ray_in_sweep"},
     )
 
     return dataset
