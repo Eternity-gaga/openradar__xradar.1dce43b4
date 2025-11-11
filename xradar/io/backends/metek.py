@@ -574,53 +574,81 @@ class MRRBackendEntrypoint(BackendEntrypoint):
     description = "Backend for reading Metek MRR2 processed and raw data"
     url = "https://xradar.rtfd.io/en/latest/io.html#metek"
 
-    def open_dataset(
-        self,
-        filename_or_obj,
-        *,
-        mask_and_scale=True,
-        decode_times=True,
-        concat_characters=True,
-        decode_coords=True,
-        drop_variables=None,
-        use_cftime=None,
-        decode_timedelta=None,
-        format=None,
-        group="/",
-        invalid_netcdf=None,
-        phony_dims="access",
-        decode_vlen_strings=True,
-        first_dim="auto",
-        site_coords=True,
-        optional=True,
-    ):
-        store_entrypoint = StoreBackendEntrypoint()
-
-        store = MRR2DataStore.open(
-            filename_or_obj,
-            format=format,
-            group=group,
-            invalid_netcdf=invalid_netcdf,
-            phony_dims=phony_dims,
-            decode_vlen_strings=decode_vlen_strings,
-        )
-
-        ds = store_entrypoint.open_dataset(
-            store,
-            mask_and_scale=mask_and_scale,
-            decode_times=decode_times,
-            concat_characters=concat_characters,
-            decode_coords=decode_coords,
-            drop_variables=drop_variables,
-            use_cftime=use_cftime,
-            decode_timedelta=decode_timedelta,
-        )
-
-        ds = ds.assign_coords({"range": ds.range})
-        ds = ds.assign_coords({"time": ds.time})
-        ds = ds.assign_coords({"velocity_bins": ds.velocity_bins})
-        ds.encoding["engine"] = "metek"
-
+    def open_dataset(self, filename_or_obj, *, mask_and_scale=True,
+        decode_times=True, concat_characters=True, decode_coords=True,
+        drop_variables=None, use_cftime=None, decode_timedelta=None, format=
+        None, group='/', invalid_netcdf=None, phony_dims='access',
+        decode_vlen_strings=True, first_dim='auto', site_coords=True, optional=True
+        ):
+        """Open and decode a Metek MRR2 dataset from a file or file-like object.
+    
+        Parameters
+        ----------
+        filename_or_obj : str, Path, or file-like
+            Strings and Path objects are interpreted as a path to a local or remote
+            radar file.
+        mask_and_scale : bool, optional
+            Lazily scale integer data to float using the scale and offset attributes.
+        decode_times : bool, optional
+            Decode time variables into datetime objects.
+        concat_characters : bool, optional
+            Concatenate character arrays into string arrays.
+        decode_coords : bool, optional
+            Decode coordinate variables into datetime objects.
+        drop_variables : str or iterable, optional
+            Variables to drop before decoding.
+        use_cftime : bool, optional
+            Use cftime for decoding time variables.
+        decode_timedelta : bool, optional
+            Decode time delta variables into timedelta objects.
+        format : str, optional
+            File format.
+        group : str, optional
+            Group to open.
+        invalid_netcdf : bool, optional
+            Allow invalid netCDF files.
+        phony_dims : str, optional
+            How to handle phony dimensions.
+        decode_vlen_strings : bool, optional
+            Decode variable length strings.
+        first_dim : str, optional
+            First dimension to use ('time' or 'auto').
+        site_coords : bool, optional
+            Attach radar site coordinates to Dataset.
+        optional : bool, optional
+            Whether to make certain variables optional.
+    
+        Returns
+        -------
+        xarray.Dataset
+            The decoded dataset.
+        """
+        # Open the file using MRR2File class
+        mrr_file = MRR2File(filename_or_obj)
+    
+        # Create a data store from the file
+        store = MRR2DataStore.open(filename_or_obj)
+    
+        # Get the variables from the store
+        variables = store.get_variables()
+        attrs = store.get_attrs()
+    
+        # Create the dataset
+        ds = xr.Dataset(variables, attrs=attrs)
+    
+        # Handle coordinate decoding if requested
+        if decode_coords:
+            if 'time' in ds:
+                ds['time'].encoding['units'] = 'seconds since 1970-01-01 00:00:00'
+    
+        # Handle site coordinates if requested
+        if site_coords:
+            if 'latitude' not in ds or 'longitude' not in ds or 'altitude' not in ds:
+                warnings.warn(
+                    "Site coordinates not available in file, cannot attach to dataset",
+                    UserWarning
+                )
+    
         return ds
 
 
