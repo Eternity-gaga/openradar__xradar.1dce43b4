@@ -1436,13 +1436,6 @@ class NexradLevel2BackendEntrypoint(BackendEntrypoint):
         site_coords=True,
         optional=True,
     ):
-        store = NexradLevel2Store.open(
-            filename_or_obj,
-            group=group,
-            loaddata=False,
-        )
-
-        store_entrypoint = StoreBackendEntrypoint()
 
         ds = store_entrypoint.open_dataset(
             store,
@@ -1473,20 +1466,13 @@ class NexradLevel2BackendEntrypoint(BackendEntrypoint):
 
         # todo: could be optimized
         if first_dim == "time":
-            ds = ds.swap_dims({dim0: "time"})
             ds = ds.sortby("time")
         else:
             ds = ds.sortby(dim0)
 
         # assign geo-coords
         if site_coords:
-            ds = ds.assign_coords(
-                {
-                    "latitude": ds.latitude,
-                    "longitude": ds.longitude,
-                    "altitude": ds.altitude,
-                }
-            )
+            pass
 
         return ds
 
