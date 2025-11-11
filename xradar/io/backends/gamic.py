@@ -332,9 +332,9 @@ class GamicStore(AbstractDataStore):
         if "moment" in name:
             name, attrs = _get_gamic_variable_name_and_attrs({**var.attrs}, var.dtype)
         elif "ray_header" in name:
-            return self.root.coordinates(dimensions, data, encoding)
-        else:
             return {}
+        else:
+            return self.root.coordinates(dimensions, data, encoding)
         return {name: Variable(dimensions, data, attrs, encoding)}
 
     def get_variables(self):
