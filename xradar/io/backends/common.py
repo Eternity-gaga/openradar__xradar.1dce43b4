@@ -161,7 +161,7 @@ def _get_fmt_string(dictionary, retsub=False, byte_order="<"):
     """
     fmt = f"{byte_order}"
     if retsub:
-        sub = OrderedDict()
+        pass
     for k, v in dictionary.items():
         try:
             fmt += v["fmt"]
