@@ -100,8 +100,6 @@ def to_cfradial1(dtree=None, filename=None, calibs=True):
     # Handle calibration parameters
     if calibs:
         if "radar_calibration" in dtree:
-            calib_params = dtree["radar_calibration"].to_dataset()
-            calibs = _calib_mapper(calib_params)
             dataset.update(calibs)
 
     # Add additional parameters if they exist in dtree
@@ -115,14 +113,8 @@ def to_cfradial1(dtree=None, filename=None, calibs=True):
 
     # Ensure that the data type of sweep_mode and similar variables matches
     if "sweep_mode" in dataset.variables:
-        dataset["sweep_mode"] = dataset["sweep_mode"].astype("S")
-
-    # Update global attributes
-    dataset.attrs = dtree.attrs
-    dataset.attrs["Conventions"] = "Cf/Radial"
+        pass
     dataset.attrs["version"] = "1.2"
-    xradar_version = version("xradar")
-    dataset.attrs["history"] += f": xradar v{xradar_version} CfRadial1 export"
 
     return dataset
 
