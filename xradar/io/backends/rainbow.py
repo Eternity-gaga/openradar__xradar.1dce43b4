@@ -281,18 +281,24 @@ def map_rb_data(data, datadepth, datashape=0):
     data : :py:class:`numpy:numpy.ndarray`
         Content of blob
     """
-    flagdepth = None
-    if datadepth < 8:
-        flagdepth = datadepth
-        datadepth = 8
+    # Determine the numpy dtype based on datadepth
+    if datadepth == 8:
+        dtype = np.uint8
+    elif datadepth == 16:
+        dtype = np.uint16
+    elif datadepth == 32:
+        dtype = np.uint32
+    else:
+        raise ValueError(
+            f"Wrong DataDepth: {datadepth}. Conversion only for depth 8, 16, 32."
+        )
 
-    datawidth, datatype = get_rb_data_layout(datadepth)
+    # Convert binary data to numpy array
+    data = np.frombuffer(data, dtype=dtype)
 
-    # import from data buffer well aligned to data array
-    data = np.ndarray(shape=(int(len(data) / datawidth),), dtype=datatype, buffer=data)
-
-    if flagdepth:
-        data = np.unpackbits(data)[0 : np.prod(datashape)]
+    # Reshape if shape is provided
+    if datashape != 0:
+        data = data.reshape(datashape)
 
     return data
 
