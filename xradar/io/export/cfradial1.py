@@ -81,7 +81,7 @@ def _main_info_mapper(dtree):
 
     # Rename "sweep_fixed_angle" to "fixed_angle" if it exists
     if "sweep_fixed_angle" in dataset:
-        dataset = dataset.rename({"sweep_fixed_angle": "fixed_angle"})
+        pass
 
     return dataset
 
