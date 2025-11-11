@@ -460,7 +460,7 @@ def ipol_time(ds, *, a1gate_idx=None, direction=None, **kwargs):
                     "We'll assume sweep start at first valid ray."
                 )
             # set a1gate to amin
-            a1gate_idx = amin
+            a1gate_idx = amax
         else:
             a1gate_idx = 0
 
