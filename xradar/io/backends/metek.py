@@ -533,14 +533,37 @@ class MRR2DataStore(AbstractDataStore):
         return xr.Variable(dims, data, attrs, encoding)
 
     def open_store_coordinates(self):
-        coord_keys = ["time", "range", "velocity_bins"]
+        """Return coordinate variables for MRR2 data.
+    
+        Returns
+        -------
+        dict
+            Dictionary of coordinate variables including time, range, 
+            velocity_bins, and geospatial coordinates.
+        """
         coords = {}
-        for k in coord_keys:
-            attrs = variable_attr_dict[k].copy()
-            dims = attrs["dims"]
-            del attrs["dims"]
-            coords[k] = xr.Variable(dims, self.ds.data[k], attrs=attrs)
-
+        data = self.ds.data
+    
+        # Time coordinate
+        if "time" in data:
+            coords["time"] = self.open_store_variable("time", data["time"])
+    
+        # Range coordinate
+        if "range" in data:
+            coords["range"] = self.open_store_variable("range", data["range"])
+    
+        # Velocity bins coordinate
+        if "velocity_bins" in data:
+            coords["velocity_bins"] = self.open_store_variable("velocity_bins", data["velocity_bins"])
+    
+        # Geospatial coordinates
+        if "latitude" in data:
+            coords["latitude"] = self.open_store_variable("latitude", data["latitude"])
+        if "longitude" in data:
+            coords["longitude"] = self.open_store_variable("longitude", data["longitude"])
+        if "altitude" in data:
+            coords["altitude"] = self.open_store_variable("altitude", data["altitude"])
+    
         return coords
 
     def get_variables(self):
