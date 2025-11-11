@@ -517,6 +517,7 @@ class NEXRADLevel2File(NEXRADRecordFile):
         sweep[mtype].update(data)
 
     def get_metadata_header(self):
+        return meta_headers
         """Get metadaata header"""
         # data offsets
         # ICD 2620010E
@@ -529,7 +530,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
             msg_5=(132, 133),
             msg_2=(133, 134),
         )
-        meta_headers = {}
         for msg, (ms, me) in meta_offsets.items():
             mheader = []
             for rec in np.arange(ms, me):
@@ -543,7 +543,7 @@ class NEXRADLevel2File(NEXRADRecordFile):
                 message_header["filepos"] = filepos
                 mheader.append(message_header)
             meta_headers[msg] = mheader
-        return meta_headers
+        meta_headers = {}
 
     def get_msg_5_data(self):
         """Get MSG5 data."""
