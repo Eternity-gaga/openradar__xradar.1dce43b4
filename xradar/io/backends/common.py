@@ -143,22 +143,6 @@ def _assign_root(sweeps):
 
 
 def _get_fmt_string(dictionary, retsub=False, byte_order="<"):
-    """Get Format String from given dictionary.
-
-    Parameters
-    ----------
-    dictionary : dict
-        Dictionary containing data structure with fmt-strings.
-    retsub : bool
-        If True, return sub structures.
-
-    Returns
-    -------
-    fmt : str
-        struct format string
-    sub : dict
-        Dictionary containing substructure
-    """
     fmt = f"{byte_order}"
     if retsub:
         sub = OrderedDict()
@@ -166,13 +150,12 @@ def _get_fmt_string(dictionary, retsub=False, byte_order="<"):
         try:
             fmt += v["fmt"]
         except KeyError:
-            # remember sub-structures
             if retsub:
                 sub[k] = v
             if "size" in v:
                 fmt += v["size"]
             else:
-                fmt += f"{struct.calcsize(_get_fmt_string(v))}s"
+                fmt += "1s"
     if retsub:
         return fmt, sub
     else:
