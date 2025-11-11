@@ -593,10 +593,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
         elif isinstance(moment, str):
             moment = [moment]
         for name in moment:
-            if self.is_compressed:
-                self.init_record(start)
-            else:
-                self.init_record_by_filepos(start, filepos)
             ngates = moments[name]["ngates"]
             word_size = moments[name]["word_size"]
             data_offset = moments[name]["data_offset"]
@@ -605,8 +601,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
             self.rh.pos += data_offset
             data.append(self._rh.read(ngates, width=width).view(f">u{width}"))
             while self.init_next_record() and self.record_number <= stop:
-                if self.record_number in intermediate_records:
-                    continue
                 self.rh.pos += data_offset
                 data.append(self._rh.read(ngates, width=width).view(f">u{width}"))
             moments[name].update(data=data)
