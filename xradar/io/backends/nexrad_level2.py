@@ -467,7 +467,21 @@ class NEXRADLevel2File(NEXRADRecordFile):
 
     @property
     def meta_header(self):
-        """Retrieve metadat header."""
+        """Retrieve metadata header.
+    
+        Returns metadata headers including:
+        - Message 15: RDA Clutter Map Data
+        - Message 13: RDA Clutter Filter Bypass Map
+        - Message 18: RDA Adaptable Parameters
+        - Message 3: RDA Performance/Maintenance Data
+        - Message 5: RDA Volume Coverage Data
+        - Message 2: RDA Status Data
+    
+        Returns
+        -------
+        dict
+            Dictionary containing metadata headers for each message type
+        """
         if self._meta_header is None:
             self._meta_header = self.get_metadata_header()
         return self._meta_header
