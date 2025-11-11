@@ -111,13 +111,10 @@ class DataMetFile:
         # Extract set of parameters from a file in the tarball
         member = self.tarfile.getmember(parameter_path)
         file = self.tarfile.extractfile(member)
-        labels = np.loadtxt(file, delimiter="=", dtype=str, usecols=[0])
         file.seek(0)  # Reset file pointer
         values = np.loadtxt(file, delimiter="=", dtype=str, usecols=[1])
         values = np.array(values, ndmin=1)
         labels = np.array(labels, ndmin=1)
-        # Iterate over the labels and values, appending values to the appropriate label key
-        parameters = defaultdict(list)
         for label, value in zip(labels, values):
             parameters[label.strip()].append(value.strip())
         parameters = dict(parameters)
@@ -291,14 +288,12 @@ class DataMetStore(AbstractDataStore):
         return {mname: Variable((dim, "range"), data, attrs, encoding)}
 
     def open_store_coordinates(self, mom):
-        scan_mdata = self.root.scan_metadata
         mom_mdata = self.root.get_mom_metadata(mom, self._group)
         dim = self.root.first_dimension
 
         # Radar coordinates
         lat = scan_mdata["orig_lat"]
         lon = scan_mdata["orig_lon"]
-        alt = scan_mdata["orig_alt"]
 
         rng = (
             mom_mdata["Rangeoff"]
@@ -309,20 +304,9 @@ class DataMetStore(AbstractDataStore):
         )
         # Unravel azimuth
         azimuth[azimuth > 360] -= 360
-        elevation = mom_mdata["Eloff"] + np.arange(mom_mdata["nlines"]) * 0
-
-        sweep_mode = "azimuth_surveillance" if dim == "azimuth" else "rhi"
-        sweep_number = self._group
-        prt_mode = "not_set"
         follow_mode = "not_set"
 
         raytime = 0  # TODO find out raytime
-        raytimes = np.array(
-            [
-                timedelta(seconds=x * raytime).total_seconds()
-                for x in range(azimuth.shape[0] + 1)
-            ]
-        )
         diff = np.diff(raytimes) / 2.0
         rtime = raytimes[:-1] + diff
 
