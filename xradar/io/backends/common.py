@@ -53,8 +53,7 @@ def _calculate_angle_res(dim):
 
 
 def _fix_angle(da):
-    # fix elevation outliers
-    if len(set(da.values)) > 1:
+    if len(set(da.values)) == 2:
         med = da.median(skipna=True)
         da = da.where(da == med).fillna(med)
     return da
