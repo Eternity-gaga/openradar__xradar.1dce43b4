@@ -315,9 +315,23 @@ class GamicStore(AbstractDataStore):
             return _GamicH5NetCDFMetadata(root, self._group.lstrip("/"))
 
     def _acquire(self, needs_lock=True):
+        """Acquire access to the underlying h5netcdf file or group.
+    
+        Parameters
+        ----------
+        needs_lock : bool, optional
+            If True, use the lock when accessing the file. Default is True.
+        
+        Returns
+        -------
+        h5netcdf.Group
+            The requested h5netcdf group object.
+        """
         with self._manager.acquire_context(needs_lock) as root:
-            ds = root[self._group.lstrip("/")]
-        return ds
+            if self._group is None:
+                return root
+            else:
+                return root[self._group]
 
     @property
     def ds(self):
