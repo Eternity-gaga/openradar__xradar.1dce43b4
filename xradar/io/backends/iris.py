@@ -3156,7 +3156,7 @@ class IrisRecordFile(IrisFile, IrisProductHeader):
         stop = start + RECORD_BYTES
         self.record_number = recnum
         self.rh = IrisRecord(self.fh[start:stop], recnum)
-        self.filepos = self.record_number * RECORD_BYTES
+        self.filepos = start
         return self._check_record()
 
     def init_next_record(self):
