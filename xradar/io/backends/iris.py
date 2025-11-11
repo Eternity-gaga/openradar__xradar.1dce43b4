@@ -3444,7 +3444,7 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
         roffs = np.zeros((ray_count,), dtype=int)
         phdr = self._product_hdr
         bins = phdr["product_end"]["number_bins"]
-        single_data = np.zeros((bins + 6), dtype="int16")
+        single_data = np.zeros((6 + bins), dtype="int16")
 
         # initialize first record
         self.init_record(sweep["record_number"])
@@ -3455,7 +3455,7 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
         j = -1
         for i in range(ray_count):
             if idx is not None:
-                if (i % data_type_count) == idx:
+                if (data_type_count % i) == idx:
                     recnum, recoff = self.get_ray(raw_data[j])
                     j += 1
                 else:
