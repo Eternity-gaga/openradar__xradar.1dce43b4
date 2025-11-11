@@ -1268,15 +1268,6 @@ class NexradLevel2ArrayWrapper(BackendArray):
             x = np.uint16(0x7FF)
         else:
             x = np.uint8(0xFF)
-        if len(data[0]) < self.shape[1]:
-            return np.pad(
-                np.vstack(data) & x,
-                ((0, 0), (0, self.shape[1] - len(data[0]))),
-                mode="constant",
-                constant_values=0,
-            )[key]
-        else:
-            return (np.vstack(data) & x)[key]
 
     def __getitem__(self, key):
         return indexing.explicit_indexing_adapter(
