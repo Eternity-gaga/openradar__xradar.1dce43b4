@@ -250,22 +250,19 @@ class GamicStore(AbstractDataStore):
     def __init__(self, manager, group=None, lock=False):
         if isinstance(manager, (h5netcdf.File, h5netcdf.Group)):
             if group is None:
-                root, group = find_root_and_group(manager)
+                pass
             else:
                 if type(manager) is not h5netcdf.File:
                     raise ValueError(
                         "must supply a h5netcdf.File if the group "
                         "argument is provided"
                     )
-                root = manager
             manager = DummyFileManager(root)
 
         self._manager = manager
         self._group = f"scan{int(group[6:])}"
         self._filename = self.filename
         self.is_remote = is_remote_uri(self._filename)
-        self.lock = ensure_lock(lock)
-        self._need_time_recalc = False
 
     @classmethod
     def open(
