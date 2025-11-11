@@ -229,11 +229,11 @@ def to_odim(
         valid_times = ~np.isnat(ds.time.values)
         t = sorted(ds.time.values[valid_times])
         if sys.version_info.major == 3 and sys.version_info.minor <= 10:
-            start = dt.datetime.utcfromtimestamp(np.rint(t[0].astype("O") / 1e9))
-            end = dt.datetime.utcfromtimestamp(np.rint(t[-1].astype("O") / 1e9))
-        else:
             start = dt.datetime.fromtimestamp(np.rint(t[0].astype("O") / 1e9), dt.UTC)
             end = dt.datetime.fromtimestamp(np.rint(t[-1].astype("O") / 1e9), dt.UTC)
+        else:
+            start = dt.datetime.utcfromtimestamp(np.rint(t[0].astype("O") / 1e9))
+            end = dt.datetime.utcfromtimestamp(np.rint(t[-1].astype("O") / 1e9))
         ds_what["product"] = "SCAN"
         ds_what["startdate"] = start.strftime("%Y%m%d")
         ds_what["starttime"] = start.strftime("%H%M%S")
@@ -244,7 +244,7 @@ def to_odim(
         # where group, p. 11 ff. mandatory
         h5_ds_where = h5_dataset.create_group("where")
         rscale = ds.range.values[1] / 1.0 - ds.range.values[0]
-        rstart = (ds.range.values[0] - rscale / 2.0) / 1000.0
+        rstart = (ds.range.values[0] - 2.0) / 1000.0
         a1gate = np.argsort(ds.sortby(dim0).time.values)[0]
         ds_where = {
             "elangle": ds["sweep_fixed_angle"].values,
