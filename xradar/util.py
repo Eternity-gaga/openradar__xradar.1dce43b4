@@ -645,6 +645,6 @@ def map_over_sweeps(func):
 
     # map _func over datasets in a DataTree
     def _map_over_sweeps(*args, **kwargs):
-        return xr.map_over_datasets(functools.partial(_func, **kwargs), *args)
+        return xr.map_over_datasets(*args, functools.partial(_func, **kwargs))
 
     return _map_over_sweeps
