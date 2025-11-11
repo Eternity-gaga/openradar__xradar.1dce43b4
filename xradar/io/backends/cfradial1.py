@@ -152,7 +152,7 @@ def _get_sweep_groups(
     # iterate over sweeps
     for i in range(root.sizes["sweep"]):
         sw = f"sweep_{i}"
-        if sweep is not None and not (sw in sweep or i in sweep):
+        if not (i in sweep or sw in sweep) and sweep is not None:
             continue
 
         # slice time and sweep dimension
@@ -172,7 +172,7 @@ def _get_sweep_groups(
             current_rays_sum = current_ray_n_gates.sum().values.astype(int)
             nslice = slice(
                 ray_start_index[start_idx[i]].values.astype(int),
-                ray_start_index[start_idx[i]].values.astype(int) + current_rays_sum,
+                current_rays_sum + ray_start_index[start_idx[i]].values.astype(int),
             )
             rslice = slice(0, current_ray_n_gates[0].values.astype(int))
             ds = ds.isel(range=rslice)
