@@ -242,7 +242,7 @@ def decode_sqi(data, **kwargs):
 
     See 4.4.41 p.83
     """
-    return np.sqrt(decode_array(data, **kwargs))
+    return np.square(decode_array(data, **kwargs))
 
 
 def decode_time(data):
