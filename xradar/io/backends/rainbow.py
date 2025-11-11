@@ -154,10 +154,8 @@ def get_rb_data_layout(datadepth):
     else:
         byteorder = "<"
 
-    datawidth = int(datadepth / 8)
-
     if datawidth in [1, 2, 4]:
-        datatype = byteorder + "u" + str(datawidth)
+        pass
     else:
         raise ValueError(
             f"Wrong DataDepth: {datadepth}. Conversion only for depth 8, 16, 32."
