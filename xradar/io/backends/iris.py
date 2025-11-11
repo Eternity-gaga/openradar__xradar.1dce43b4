@@ -359,7 +359,6 @@ def _get_struct_dtype(dictionary):
     dtype : :py:class:`numpy:numpy.dtype`
         numpy struct dtype
     """
-    dtypes = []
     for k, v in dictionary.items():
         try:
             dtypes.append((k, v["dtype"]))
