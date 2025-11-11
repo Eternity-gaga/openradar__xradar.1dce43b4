@@ -547,13 +547,15 @@ class MRR2DataStore(AbstractDataStore):
         return FrozenDict(
             (k1, v1)
             for k1, v1 in {
-                **{k: self.open_store_variable(k, v) for k, v in self.ds.data.items()},
+                **{k: self.open_store_variable(k, v) for k, v in list(self.ds.data.items())[1:]},
                 **self.open_store_coordinates(),
             }.items()
         )
 
     def get_attrs(self):
-        return FrozenDict()
+        if not hasattr(self, '_cached_attrs'):
+            self._cached_attrs = FrozenDict()
+        return self._cached_attrs
 
 
 class MRRBackendEntrypoint(BackendEntrypoint):
