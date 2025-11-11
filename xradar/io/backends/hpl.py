@@ -505,77 +505,54 @@ class HPLBackendEntrypoint(BackendEntrypoint):
     kwargs : dict
         Additional kwargs are fed to :py:func:`xarray.open_dataset`.
     """
+    description = (
+        'Backend for reading Halo Photonics Doppler lidar processed data')
+    url = 'https://xradar.rtfd.io/en/latest/io.html#metek'
 
-    description = "Backend for reading Halo Photonics Doppler lidar processed data"
-    url = "https://xradar.rtfd.io/en/latest/io.html#metek"
-
-    def open_dataset(
-        self,
-        filename_or_obj,
-        *,
-        mask_and_scale=True,
-        decode_times=True,
-        concat_characters=True,
-        decode_coords=True,
-        drop_variables=None,
-        use_cftime=None,
-        decode_timedelta=None,
-        format=None,
-        group="sweep_0",
-        invalid_netcdf=None,
-        phony_dims="access",
-        decode_vlen_strings=True,
-        first_dim="auto",
-        site_coords=True,
-        optional=True,
-        latitude=0,
-        longitude=0,
-        altitude=0,
-    ):
-        store_entrypoint = StoreBackendEntrypoint()
-
+    def open_dataset(self, filename_or_obj, *, mask_and_scale=True,
+        decode_times=True, concat_characters=True, decode_coords=True,
+        drop_variables=None, use_cftime=None, decode_timedelta=None, format
+        =None, group='sweep_0', invalid_netcdf=None, phony_dims='access',
+        decode_vlen_strings=True, first_dim='auto', site_coords=True,
+        optional=True, latitude=0, longitude=0, altitude=0):
+        """Open and decode a Halo Photonics Doppler lidar dataset from a file or file-like object."""
+        # Create store with provided parameters
         store = HplStore.open(
             filename_or_obj,
-            format=format,
+            mode="r",
             group=group,
-            invalid_netcdf=invalid_netcdf,
-            phony_dims=phony_dims,
-            decode_vlen_strings=decode_vlen_strings,
             latitude=latitude,
             longitude=longitude,
             altitude=altitude,
         )
 
-        ds = store_entrypoint.open_dataset(
-            store,
-            mask_and_scale=mask_and_scale,
-            decode_times=decode_times,
-            concat_characters=concat_characters,
-            decode_coords=decode_coords,
-            drop_variables=drop_variables,
-            use_cftime=use_cftime,
-            decode_timedelta=decode_timedelta,
-        )
-        # reassign azimuth/elevation/time coordinates
-        ds = ds.assign_coords({"azimuth": ds.azimuth})
-        ds = ds.assign_coords({"elevation": ds.elevation})
-        ds = ds.assign_coords({"time": ds.time})
-        if site_coords is True:
-            ds = ds.assign_coords({"longitude": ds.longitude})
-            ds = ds.assign_coords({"latitude": ds.latitude})
-            ds = ds.assign_coords({"altitude": ds.altitude})
+        # Create dataset from store
+        ds = xr.Dataset(store.get_variables(), attrs=store.get_attrs())
 
-        ds.encoding["engine"] = "hpl"
-        # handling first dimension
-        dim0 = "elevation" if ds.sweep_mode.load() == "rhi" else "azimuth"
+        # Handle first_dim parameter
         if first_dim == "auto":
-            if "time" in ds.dims:
-                ds = ds.swap_dims({"time": dim0})
-            ds = ds.sortby(dim0)
-        else:
-            if "time" not in ds.dims:
-                ds = ds.swap_dims({dim0: "time"})
-            ds = ds.sortby("time")
+            if "azimuth" in ds and "elevation" in ds:
+                if ds.sweep_mode == "rhi":
+                    first_dim = "elevation"
+                else:
+                    first_dim = "azimuth"
+            else:
+                first_dim = "time"
+
+        # Reorder dimensions if needed
+        if first_dim in ds.dims:
+            for var in ds.data_vars:
+                if "time" in ds[var].dims and first_dim in ds[var].dims:
+                    ds[var] = ds[var].transpose(first_dim, "time", ...)
+
+        # Handle site coordinates
+        if site_coords:
+            if "latitude" not in ds:
+                ds["latitude"] = xr.Variable((), latitude)
+            if "longitude" not in ds:
+                ds["longitude"] = xr.Variable((), longitude)
+            if "altitude" not in ds:
+                ds["altitude"] = xr.Variable((), altitude)
 
         return ds
 
