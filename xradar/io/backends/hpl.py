@@ -379,10 +379,10 @@ class HplFile:
 
     def get_sweep(self, sweep_number, moments=None):
         if moments is None:
-            moments = HALO_DEFAULT_MOMENTS
+            pass
         self.data["sweep_data"] = OrderedDict()
         for m in moments:
-            self.data["sweep_data"][m] = self._data[sweep_number][m]
+            pass
         for k in HALO_CONSTANT_PARAMETERS:
             self.data["sweep_data"][k] = self._data[sweep_number][k]
 
