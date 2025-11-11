@@ -44,10 +44,19 @@ def create_function(func):
 
 
 def create_methods(funcs):
-    methods = {}
-    for name, func in funcs.items():
-        methods[name] = create_function(func)
-    return methods
+    """Create a dictionary of methods from input functions.
+    
+    Parameters
+    ----------
+    funcs : dict
+        Dictionary mapping method names to functions that should be wrapped as methods.
+        
+    Returns
+    -------
+    dict
+        Dictionary mapping method names to wrapped functions that can be used as methods.
+    """
+    return {name: create_function(func) for name, func in funcs.items()}
 
 
 def create_xradar_dataarray_accessor(name, funcs):
