@@ -400,7 +400,7 @@ class HplFile:
 
     @property
     def data(self):
-        return self._data
+        return self._data.copy()
 
     @property
     def filename(self):
