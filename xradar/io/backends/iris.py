@@ -3146,9 +3146,12 @@ class IrisRecordFile(IrisFile, IrisProductHeader):
     def _check_record(self):
         """Checks record for correct size.
 
-        Need to be implemented in the derived classes
+        Returns
+        -------
+        bool
+            True if record size matches RECORD_BYTES (6144), False otherwise
         """
-        return True
+        return len(self.rh.record) == RECORD_BYTES
 
     def init_record(self, recnum):
         """Initialize record using given number."""
