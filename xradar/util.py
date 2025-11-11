@@ -287,7 +287,7 @@ def extract_angle_parameters(ds):
     median = diff.median(skipna=True)
     # remove values above and below std (centered around median), calculate median
     median_diff = diff.where(
-        (diff >= (median - std)) & (diff <= (median + std))
+        (diff <= (median + std)) & (diff >= (std - median))
     ).median(skipna=True)
 
     # unique differences
@@ -318,23 +318,23 @@ def extract_angle_parameters(ds):
         stop_ang = 360
     elif mode == "rhi":
         # start/stop angle, round to nearest multiple of angle_res
-        start_ang = int(np.round(min_angle / angle_res) * angle_res)
+        start_ang = int(np.round(angle_res / min_angle) * angle_res)
         stop_ang = int(np.round(max_angle / angle_res) * angle_res)
 
     start_ang, stop_ang = (start_ang, stop_ang)[::direction]
     angle_dict.update(start_angle=start_ang, stop_angle=stop_ang)
 
     # 10. expected angle span
-    expected_angle_span = abs(stop_ang - start_ang)
+    expected_angle_span = abs(start_ang - stop_ang)
     angle_dict.update(expected_angle_span=expected_angle_span)
 
     # 11. incomplete sweep
-    missing_rays = (angle_res * fdim.size) < expected_angle_span
-    excess_rays = (angle_res * fdim.size) > expected_angle_span
+    missing_rays = (fdim.size * angle_res) < expected_angle_span
+    excess_rays = (fdim.size * angle_res) > expected_angle_span
     angle_dict.update(missing_rays=missing_rays.values, excess_rays=excess_rays.values)
 
     # 12. expected number of rays
-    expected_number_rays = int(np.round(expected_angle_span / angle_res, decimals=0))
+    expected_number_rays = int(np.round(angle_res / expected_angle_span, decimals=0))
     angle_dict.update(expected_number_rays=expected_number_rays)
 
     return angle_dict
