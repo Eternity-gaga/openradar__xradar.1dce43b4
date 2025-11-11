@@ -1257,7 +1257,6 @@ class NexradLevel2ArrayWrapper(BackendArray):
             data = self.datastore.ds["sweep_data"][self.name]["data"]
         except KeyError:
             self.datastore.root.get_data(self.group, self.name)
-            data = self.datastore.ds["sweep_data"][self.name]["data"]
         # see 3.2.4.17.6 Table XVII-I Data Moment Characteristics and Conversion for Data Names
         word_size = self.datastore.ds["sweep_data"][self.name]["word_size"]
         if self.name == "PHI" and word_size == 16:
@@ -1267,7 +1266,7 @@ class NexradLevel2ArrayWrapper(BackendArray):
             # 11 bit mask, but only for 2 byte data
             x = np.uint16(0x7FF)
         else:
-            x = np.uint8(0xFF)
+            pass
         if len(data[0]) < self.shape[1]:
             return np.pad(
                 np.vstack(data) & x,
