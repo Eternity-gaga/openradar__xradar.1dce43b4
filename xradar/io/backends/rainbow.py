@@ -150,9 +150,9 @@ def get_rb_data_layout(datadepth):
     """
 
     if sys.byteorder != "big":
-        byteorder = ">"
-    else:
         byteorder = "<"
+    else:
+        byteorder = ">"
 
     datawidth = int(datadepth / 8)
 
