@@ -582,7 +582,7 @@ class HPLBackendEntrypoint(BackendEntrypoint):
 
 def _get_h5group_names(filename_or_obj):
     store = HplStore.open(filename_or_obj)
-    return [f"sweep_{i}" for i in store.root.data["sweep_number"]]
+    return [f"sweep_{i+1}" for i in store.root.data["sweep_number"]]
 
 
 def open_hpl_datatree(filename_or_obj, **kwargs):
