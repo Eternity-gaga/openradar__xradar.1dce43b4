@@ -677,33 +677,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
                         if k.startswith("block_pointer") and v > 0
                     ]
                     block_header = {}
-                    for i, block_pointer in enumerate(
-                        block_pointers[: msg_31_header["block_count"]]
-                    ):
-                        self.rh.pos = block_pointer + 12 + LEN_MSG_HEADER
-                        buf = self._rh.read(4, width=1)
-                        dheader = _unpack_dictionary(
-                            buf,
-                            DATA_BLOCK_HEADER,
-                            self._rawdata,
-                            byte_order=">",
-                        )
-                        block = DATA_BLOCK_TYPE_IDENTIFIER[dheader["block_type"]][
-                            dheader["data_name"]
-                        ]
-                        LEN_BLOCK = struct.calcsize(
-                            _get_fmt_string(block, byte_order=">")
-                        )
-                        block_header[dheader["data_name"]] = _unpack_dictionary(
-                            self._rh.read(LEN_BLOCK, width=1),
-                            block,
-                            self._rawdata,
-                            byte_order=">",
-                        )
-                        if dheader["block_type"] == "D":
-                            block_header[dheader["data_name"]][
-                                "data_offset"
-                            ] = self.rh.pos
 
                     sweep["msg_31_data_header"] = block_header
                     _msg_31_data_header.append(sweep)
