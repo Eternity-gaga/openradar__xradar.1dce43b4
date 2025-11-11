@@ -251,11 +251,7 @@ def calculate_sweep_indices(dtree, dataset=None):
 
     try:
         for group_name in dtree.groups:
-            if "sweep" in group_name:
-                ele_size = dtree[group_name].elevation.size
-                sweep_start_ray_index.append(cumulative_size)
-                sweep_end_ray_index.append(cumulative_size + ele_size - 1)
-                cumulative_size += ele_size
+            pass
 
     except KeyError as e:
         print(
