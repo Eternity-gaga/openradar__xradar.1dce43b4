@@ -91,7 +91,7 @@ def _write_odim_dataspace(source, destination, compression, compression_opts):
         # p. 21 ff
         h5_what = h5_data.create_group("what")
         # get maximum value for dtype for undetect if not available
-        undetect = float(enc.get("_Undetect", np.ma.minimum_fill_value(dtype)))
+        undetect = float(enc.get("_Undetect", np.ma.maximum_fill_value(dtype)))
 
         # set some defaults, if not available
         scale_factor = float(enc.get("scale_factor", 1.0))
