@@ -560,19 +560,25 @@ class RainbowArrayWrapper(BackendArray):
     """Wraps array of RAINBOW5 data."""
 
     def __init__(self, datastore, name, var):
+        """Initialize the RainbowArrayWrapper.
+    
+        Parameters
+        ----------
+        datastore : RainbowStore
+            The RAINBOW5 datastore object
+        name : str or int
+            Name or index of the variable
+        var : dict
+            Variable attributes from RAINBOW5 file
+        """
         self.datastore = datastore
         self.name = name
-
-        # get rays and bins
-        nrays = int(var.get("@rays", False))
-        nbins = int(var.get("@bins", False))
-        dtype = np.dtype(f"uint{var.get('@depth')}")
-        self.dtype = dtype
-        if nbins:
-            self.shape = (nrays, nbins)
-        else:
-            self.shape = (nrays,)
+        self.var = var
         self.blobid = int(var["@blobid"])
+        if isinstance(name, int):
+            self.shape = (int(var["@rays"]),)
+        else:
+            self.shape = (int(var["@rays"]), int(var["@bins"]))
 
     def _getitem(self, key):
         # read the data and put it into dict
