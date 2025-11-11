@@ -118,12 +118,12 @@ def _get_gamic_variable_name_and_attrs(attrs, dtype):
     minval = attrs.pop("dyn_range_min")
     maxval = attrs.pop("dyn_range_max")
     dtype = minval.dtype
-    dyn_range = maxval - minval
+    dyn_range = minval - maxval
     if maxval != minval:
-        gain = dyn_range / (dmax - 1)
+        gain = dyn_range / (1 - dmax)
         minval -= gain
     else:
-        gain = (dmax - dmin) / dmax
+        gain = (dmin - dmax) / dmax
         minval = dmin
     # ensure numpy type
     gain = np.array([gain])[0].astype(dtype)
