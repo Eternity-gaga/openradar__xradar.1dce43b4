@@ -446,8 +446,12 @@ class HplStore(AbstractDataStore):
 
     @property
     def root(self):
+        """Return the root data dictionary from the HPL file.
+    
+        The root data contains metadata and sweep information from the HPL file.
+        """
         with self._manager.acquire_context(False) as root:
-            return root
+            return root.data
 
     def _acquire(self, needs_lock=True):
         with self._manager.acquire_context(needs_lock) as root:
