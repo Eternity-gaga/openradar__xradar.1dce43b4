@@ -201,18 +201,6 @@ def reindex_angle(
     second_angle = get_second_angle(ds)
 
     expected_angle_span = abs(stop_angle - start_angle)
-    expected_number_rays = int(np.round(expected_angle_span / angle_res, decimals=0))
-
-    # create reindexing angle
-    ang = start_angle + direction * np.arange(
-        angle_res / 2.0,
-        expected_number_rays * angle_res,
-        angle_res,
-        dtype=ds[first_angle].dtype,
-    )
-
-    ds = ds.sortby(first_angle)
-    ds = _reindex_angle(ds, ang, tolerance, method=method)
 
     # check secondary angle coordinate (no nan)
     # set nan values to reasonable median
