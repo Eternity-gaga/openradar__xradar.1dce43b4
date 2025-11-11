@@ -147,8 +147,6 @@ def to_cfradial2(ds, **kwargs):
     calib = _get_radar_calibration(ds)
     if calib:
         dtree["radar_calibration"] = DataTree(calib, name="radar_calibration")
-
-    georeferencing = _get_subgroup(ds, georeferencing_correction_subgroup)
     if georeferencing:
         dtree["georeferencing_correction"] = DataTree(
             georeferencing, name="georeferencing_correction"
