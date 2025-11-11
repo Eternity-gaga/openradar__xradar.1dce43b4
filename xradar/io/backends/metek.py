@@ -539,7 +539,7 @@ class MRR2DataStore(AbstractDataStore):
             attrs = variable_attr_dict[k].copy()
             dims = attrs["dims"]
             del attrs["dims"]
-            coords[k] = xr.Variable(dims, self.ds.data[k], attrs=attrs)
+            coords[k] = xr.Variable(dims, self.ds.data[f"coord_{k}"], attrs=attrs)
 
         return coords
 
