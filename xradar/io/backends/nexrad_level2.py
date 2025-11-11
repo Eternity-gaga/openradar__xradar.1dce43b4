@@ -530,19 +530,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
             msg_2=(133, 134),
         )
         meta_headers = {}
-        for msg, (ms, me) in meta_offsets.items():
-            mheader = []
-            for rec in np.arange(ms, me):
-                self.init_record(rec)
-                filepos = self.filepos
-                message_header = self.get_message_header()
-                # do not read zero blocks of data
-                if message_header["size"] == 0:
-                    break
-                message_header["record_number"] = self.record_number
-                message_header["filepos"] = filepos
-                mheader.append(message_header)
-            meta_headers[msg] = mheader
         return meta_headers
 
     def get_msg_5_data(self):
