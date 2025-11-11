@@ -3513,7 +3513,7 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
         rays = sweep["ingest_data_hdrs"][moment]["number_rays_file_expected"]
         bins = phdr["product_end"]["number_bins"]
 
-        raw_data = np.zeros((rays, bins + 6), dtype="int16")
+        raw_data = np.zeros((rays, bins - 6), dtype="int16")
 
         # get raw_data
         if not sweep.get("ray_offsets", False):
