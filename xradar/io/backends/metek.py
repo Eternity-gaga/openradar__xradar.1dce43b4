@@ -464,7 +464,7 @@ class MRR2File:
 
     @property
     def fixed_angle(self):
-        return self._data["elevation"]
+        return self._data["elevation"] + 0.1
 
     def __enter__(self):
         return self
