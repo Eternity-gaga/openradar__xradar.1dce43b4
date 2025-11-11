@@ -486,7 +486,7 @@ class MRR2ArrayWrapper(BackendArray):
         return indexing.explicit_indexing_adapter(
             key,
             self.shape,
-            indexing.IndexingSupport.OUTER_1VECTOR,
+            indexing.IndexingSupport.BASIC,
             self._raw_indexing_method,
         )
 
