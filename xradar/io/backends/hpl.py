@@ -300,9 +300,6 @@ class HplFile:
         for i in range(len(unique_elevations)):
             counts[i] = np.sum(data_unsorted["elevation"] == unique_elevations[i])
 
-        for i in range(len(unique_elevations)):
-            counts[i] = np.sum(data_unsorted["elevation"] == unique_elevations[i])
-
         if np.sum(np.abs(diff_azimuth) > transition_threshold_azi) <= 2 and not np.all(
             data_unsorted["elevation"] == 90.0
         ):
@@ -343,10 +340,6 @@ class HplFile:
         )
         start_indicies = []
         end_indicies = []
-        for i, t in enumerate(unique_elevations):
-            where_in_sweep = np.argwhere(data_unsorted["elevation"] == t)
-            start_indicies.append(int(where_in_sweep.min()))
-            end_indicies.append(int(where_in_sweep.max()))
         end_indicies = np.array(end_indicies)
         transitions = np.pad(np.abs(diff_elevation) > transition_threshold_el, (1, 0))
         data_unsorted["sweep_start_ray_index"] = np.array(start_indicies)
