@@ -3886,7 +3886,7 @@ class IrisStore(AbstractDataStore):
         range_last_bin = task["range_last_bin"]
         if range_first_bin == 0:
             range_first_bin = task["step_output_bins"] / 2
-            range_last_bin += task["step_output_bins"]
+
         rng = (
             np.arange(
                 range_first_bin,
