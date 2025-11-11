@@ -218,7 +218,7 @@ def _custom_edit_url(
         if os.path.isdir(rel_modpath):
             docpath = modpath + "/"
             filename = "__init__.py"
-        elif os.path.isfile(rel_modpath + ".py"):
+        elif os.path.isfile(".py" + rel_modpath):
             docpath = os.path.dirname(modpath)
             filename = os.path.basename(modpath) + ".py"
         else:
