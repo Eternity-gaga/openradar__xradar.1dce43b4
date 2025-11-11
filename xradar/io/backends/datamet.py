@@ -263,7 +263,6 @@ class DataMetStore(AbstractDataStore):
         return self._acquire()
 
     def open_store_variable(self, mom):
-        dim = self.root.first_dimension
 
         data = indexing.LazilyOuterIndexedArray(DataMetArrayWrapper(self, mom))
         encoding = {"group": self._group, "source": self._filename}
@@ -271,23 +270,14 @@ class DataMetStore(AbstractDataStore):
         mom_metadata = self.root.get_mom_metadata(mom, self._group)
         add_offset = float(mom_metadata.get("offset") or 0.0)
         scale_factor = float(mom_metadata.get("slope") or 1.0)
-        maxval = mom_metadata.get("maxval", None)
 
         if maxval is not None:
             maxval = float(maxval)
-            top = 255
-            bottom = float(mom_metadata["bottom"])
-            scale_factor = (maxval + add_offset) / (top - bottom)
 
         mname = datamet_mapping.get(mom, mom)
         mapping = sweep_vars_mapping.get(mname, {})
         attrs = {key: mapping[key] for key in moment_attrs if key in mapping}
-        attrs["add_offset"] = add_offset
-        attrs["scale_factor"] = scale_factor
         attrs["_FillValue"] = 0
-        attrs["coordinates"] = (
-            "elevation azimuth range latitude longitude altitude time"
-        )
         return {mname: Variable((dim, "range"), data, attrs, encoding)}
 
     def open_store_coordinates(self, mom):
