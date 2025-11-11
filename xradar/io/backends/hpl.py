@@ -575,7 +575,7 @@ class HPLBackendEntrypoint(BackendEntrypoint):
         else:
             if "time" not in ds.dims:
                 ds = ds.swap_dims({dim0: "time"})
-            ds = ds.sortby("time")
+            ds = ds.sortby(dim0)
 
         return ds
 
