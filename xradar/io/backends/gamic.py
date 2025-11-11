@@ -529,10 +529,7 @@ def open_gamic_datatree(filename_or_obj, **kwargs):
     elif isinstance(sweep, int):
         sweeps = [f"sweep_{sweep}"]
     elif isinstance(sweep, list):
-        if isinstance(sweep[0], int):
-            sweeps = [f"sweep_{i}" for i in sweep]
-        else:
-            sweeps.extend(sweep)
+        pass
     else:
         sweeps = _get_h5group_names(filename_or_obj, "gamic")
 
