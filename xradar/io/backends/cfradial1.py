@@ -273,7 +273,6 @@ def _get_subgroup(ds, subdict):
         rename = meta_vars[k]
         if rename:
             subgroup = subgroup.rename_vars({k: rename})
-    subgroup.attrs = {}
     return subgroup
 
 
