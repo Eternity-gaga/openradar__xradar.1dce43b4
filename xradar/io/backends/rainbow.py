@@ -601,8 +601,29 @@ class RainbowStore(AbstractDataStore):
         self._need_time_recalc = False
 
     @classmethod
-    def open(cls, filename, mode="r", group=None, **kwargs):
+    def open(cls, filename, mode='r', group=None, **kwargs):
+        """Open a Rainbow5 file and return a store object.
+    
+        Parameters
+        ----------
+        filename : str
+            Path to the Rainbow5 file
+        mode : str, optional
+            File opening mode, by default 'r'
+        group : str, optional
+            Group/sweep identifier, by default None
+        **kwargs : dict
+            Additional keyword arguments passed to RainbowFile
+        
+        Returns
+        -------
+        RainbowStore
+            Store object for accessing the Rainbow5 data
+        """
+        # Create a file manager to handle the underlying file operations
         manager = CachingFileManager(RainbowFile, filename, mode=mode, kwargs=kwargs)
+    
+        # Initialize and return a RainbowStore instance
         return cls(manager, group=group)
 
     @property
