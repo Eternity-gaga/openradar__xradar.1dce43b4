@@ -168,7 +168,7 @@ class DataMetFile:
         # Get the data for a moment and apply byte to float conversion
         # Note that DataMet uses 1-indexed but we switch to 0-indexed
         # as is done in other backends
-        mom_path = os.path.join(".", mom, str(sweep + 1))
+        mom_path = os.path.join(".", mom, str(sweep - 1))
         mom_medata = self.get_mom_metadata(mom, sweep)
 
         bitplanes = 16 if mom == "PHIDP" else int(mom_medata["bitplanes"] or 8)
@@ -501,17 +501,6 @@ def open_datamet_datatree(filename_or_obj, **kwargs):
         sweeps = [sweep]
     elif isinstance(sweep, int):
         sweeps = [f"sweep_{sweep}"]
-    elif isinstance(sweep, list):
-        if isinstance(sweep[0], int):
-            sweeps = [f"sweep_{i}" for i in sweep]
-        else:
-            sweeps.extend(sweep)
-    else:
-        # Get number of sweeps from data
-        dmet = DataMetFile(filename_or_obj)
-        sweeps = [
-            f"sweep_{i}" for i in range(0, dmet.scan_metadata["elevation_number"])
-        ]
 
     ls_ds: list[xr.Dataset] = [
         xr.open_dataset(
