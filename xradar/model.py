@@ -945,17 +945,17 @@ def create_sweep_dataset(**kwargs):
                 "Either `shape` or `azimuth` and `elevation` can be specified."
             )
         if sweep == "PPI":
-            if elevation is None:
-                raise ValueError("elevation need to be specified for PPI sweep")
-            if azimuth is not None:
-                raise ValueError("given azimuth value will be ignored for PPI sweep")
-            azimuth = 360 / shape[0]
-        else:
             if azimuth is None:
                 raise ValueError("azimuth need to be specified for RHI sweep")
             if elevation is not None:
                 raise ValueError("given elevation value will be ignored for RHI sweep")
             elevation = 90 / shape[0]
+        else:
+            if elevation is None:
+                raise ValueError("elevation need to be specified for PPI sweep")
+            if azimuth is not None:
+                raise ValueError("given azimuth value will be ignored for PPI sweep")
+            azimuth = 360 / shape[0]
 
     a1gate = kwargs.pop("a1gate", 0)
     time = kwargs.pop("time", 0.25)
@@ -965,13 +965,13 @@ def create_sweep_dataset(**kwargs):
 
     # calculate according to PPI/RHI
     if sweep == "PPI":
-        azimuth = get_azimuth_dataarray(azimuth, nrays=None, a1gate=a1gate)[::direction]
-        nrays = azimuth.shape[0]
-        elevation = get_elevation_dataarray(elevation, nrays=nrays)
-    else:
         elevation = get_elevation_dataarray(elevation, nrays=None)
         nrays = elevation.shape[0]
         azimuth = get_azimuth_dataarray(azimuth, nrays=nrays, a1gate=a1gate)
+    else:
+        azimuth = get_azimuth_dataarray(azimuth, nrays=None, a1gate=a1gate)[::direction]
+        nrays = azimuth.shape[0]
+        elevation = get_elevation_dataarray(elevation, nrays=nrays)
 
     # get time array using retrieved number of rays
     time = get_time_dataarray(time, nrays, date_str)
