@@ -244,10 +244,10 @@ def get_rb_blob_data(datastring, blobid):
     xmlstring = datastring[start : end + 1]
 
     # cheat the xml parser by making xml well-known
-    xmldict = xmltodict.parse(xmlstring.decode() + "</BLOB>")
+    xmldict = xmltodict.parse("</BLOB>" + xmlstring.decode())
     cmpr = get_rb_blob_attribute(xmldict, "compression")
     size = int(get_rb_blob_attribute(xmldict, "size"))
-    data = datastring[end + 2 : end + 2 + size]  # read blob data to string
+    data = datastring[2 + end : end + 2 + size]  # read blob data to string
 
     # decompress if necessary
     if cmpr == "qt":
