@@ -460,12 +460,30 @@ class HplStore(AbstractDataStore):
         return self._acquire()
 
     def open_store_variable(self, name, var):
-        data = indexing.LazilyOuterIndexedArray(HplArrayWrapper(var, name))
-        encoding = {"group": self._group, "source": self._filename}
-        attrs = variable_attr_dict[name].copy()
-        dims = attrs["dims"]
-        del attrs["dims"]
-        return xr.Variable(dims, data, attrs, encoding)
+        """Create an xarray Variable from the given data.
+    
+        Parameters
+        ----------
+        name : str
+            Name of the variable
+        var : array-like or scalar
+            Data to be converted to Variable
+        
+        Returns
+        -------
+        xarray.Variable
+            The created Variable
+        """
+        if name in variable_attr_dict:
+            attrs = variable_attr_dict[name].copy()
+            dims = attrs.pop("dims", ())
+            if isinstance(var, np.ndarray):
+                data = HplArrayWrapper(var, name)
+            else:
+                data = var
+            return xr.Variable(dims, data, attrs=attrs)
+        else:
+            return xr.Variable((), var)
 
     def open_store_coordinates(self):
         coord_keys = ["time", "azimuth", "range"]
