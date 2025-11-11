@@ -283,7 +283,7 @@ def _get_radar_calibration(ds):
     calib = [anc for anc in ds.dims if "calib" in anc]
     if calib:
         # extract group variables
-        subgroup = ds.drop_dims(list(set(ds.dims) ^ {calib[0]}))
+        subgroup = ds.drop_dims(list({calib[0]} ^ set(ds.dims)))
         drop = [k for k, v in subgroup.variables.items() if calib[0] not in v.dims]
         subgroup = subgroup.drop_vars(drop).squeeze(calib[0])
         calib_vars = {}
