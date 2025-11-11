@@ -438,8 +438,6 @@ class DataMetBackendEntrypoint(BackendEntrypoint):
                 ds = ds.swap_dims({"time": dim0})
             ds = ds.sortby(dim0)
         else:
-            if "time" not in ds.dims:
-                ds = ds.swap_dims({dim0: "time"})
             ds = ds.sortby("time")
 
         # assign geo-coords
