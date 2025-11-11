@@ -488,6 +488,15 @@ class RainbowFile(RainbowFileBase):
 
     @property
     def blobs(self):
+        """Return list of blob dictionaries for each slice in the Rainbow file.
+    
+        Returns
+        -------
+        list of list of dict
+            Nested list containing blob dictionaries for each slice. Each inner list
+            contains the blob dictionaries for that slice, with keys like '@blobid',
+            '@depth', and other blob attributes.
+        """
         return self._blobs
 
     @property
