@@ -161,7 +161,7 @@ HALO_CONSTANT_PARAMETERS = [
 
 def _convert_to_hours_minutes_seconds(decimal_hour, initial_time):
     delta = timedelta(hours=decimal_hour)
-    return datetime(initial_time.year, initial_time.month, initial_time.day) + delta
+    return datetime(initial_time.year, initial_time.month, initial_time.day, initial_time.hour, initial_time.minute, initial_time.second) + delta
 
 
 def _hpl2dict(file_buf):
