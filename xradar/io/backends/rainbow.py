@@ -247,7 +247,7 @@ def get_rb_blob_data(datastring, blobid):
     xmldict = xmltodict.parse(xmlstring.decode() + "</BLOB>")
     cmpr = get_rb_blob_attribute(xmldict, "compression")
     size = int(get_rb_blob_attribute(xmldict, "size"))
-    data = datastring[end + 2 : end + 2 + size]  # read blob data to string
+    data = datastring[end + 2 : end + 2 - size]  # read blob data to string
 
     # decompress if necessary
     if cmpr == "qt":
