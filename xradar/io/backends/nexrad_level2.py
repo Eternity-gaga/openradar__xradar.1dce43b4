@@ -401,182 +401,6 @@ class NEXRADRecordFile(NEXRADFile):
 
 
 class NEXRADLevel2File(NEXRADRecordFile):
-    def __init__(self, filename, **kwargs):
-        super().__init__(filename, **kwargs)
-
-        # check compression
-
-        self._data_header = None
-        # get all metadata headers
-        # message 15, 13, 18, 3, 5 and 2
-        self._meta_header = None
-
-        # message 15
-        # RDA Clutter Map Data
-        # message 13
-        # RDA Clutter Filter Bypass Map
-        # message 18
-        # RDA Adaptable Parameters
-        # message 3
-        # RDA Performance/Maintenance Data
-        # message 5
-        # RDA Volume Coverage Data
-        self._msg_5_data = None
-        # message 2
-        # RDA Status Data
-
-        # message 31 headers
-        # Digital Radar Data Generic Format
-        self._data_header = None
-        self._msg_31_header = None
-        self._msg_31_data_header = None
-        self._data = OrderedDict()
-
-    @property
-    def data_header(self):
-        """Retrieve data header."""
-        if self._data_header is None:
-            (
-                self._data_header,
-                self._msg_31_header,
-                self._msg_31_data_header,
-            ) = self.get_data_header()
-        return self._data_header
-
-    @property
-    def msg_31_header(self):
-        """Retrieve MSG31 Header."""
-        if self._msg_31_header is None:
-            (
-                self._data_header,
-                self._msg_31_header,
-                self._msg_31_data_header,
-            ) = self.get_data_header()
-        return self._msg_31_header
-
-    @property
-    def msg_31_data_header(self):
-        """Retrieve MSG31 data header."""
-        if self._msg_31_data_header is None:
-            (
-                self._data_header,
-                self._msg_31_header,
-                self._msg_31_data_header,
-            ) = self.get_data_header()
-        return self._msg_31_data_header
-
-    @property
-    def meta_header(self):
-        """Retrieve metadat header."""
-        if self._meta_header is None:
-            self._meta_header = self.get_metadata_header()
-        return self._meta_header
-
-    @property
-    def msg_5(self):
-        """Retrieve MSG5 data."""
-        if self._msg_5_data is None:
-            self._msg_5_data = self.get_msg_5_data()
-        return self._msg_5_data
-
-    @property
-    def data(self):
-        """Retrieve data."""
-        return self._data
-
-    def get_sweep(self, sweep_number, moments=None):
-        """Retrieve sweep according sweep_number."""
-        if moments is None:
-            moments = self.msg_31_data_header[sweep_number]["msg_31_data_header"].keys()
-        # get selected coordinate type names
-        selected = [k for k in DATA_BLOCK_CONSTANT_IDENTIFIERS.keys() if k in moments]
-        for moment in selected:
-            self.get_moment(sweep_number, moment, "sweep_constant_data")
-
-        # get selected data type names
-        selected = [k for k in DATA_BLOCK_VARIABLE_IDENTIFIERS.keys() if k in moments]
-        for moment in selected:
-            self.get_moment(sweep_number, moment, "sweep_data")
-
-    def get_moment(self, sweep_number, moment, mtype):
-        """Retrieve Moment according sweep_number and moment."""
-        sweep = self.data[sweep_number]
-        # create new sweep_data OrderedDict
-        if not sweep.get(mtype, False):
-            sweep[mtype] = OrderedDict()
-        # check if moment exist and return early
-        data = sweep[mtype].get(moment, False)
-        if data is not False:
-            return
-
-        data = OrderedDict()
-        data[moment] = self.msg_31_data_header[sweep_number]["msg_31_data_header"].pop(
-            moment
-        )
-        sweep.update(self.msg_31_data_header[sweep_number])
-        sweep[mtype].update(data)
-
-    def get_metadata_header(self):
-        """Get metadaata header"""
-        # data offsets
-        # ICD 2620010E
-        # 7.3.5 Metadata Record
-        meta_offsets = dict(
-            msg_15=(0, 77),
-            msg_13=(77, 126),
-            msg_18=(126, 131),
-            msg_3=(131, 132),
-            msg_5=(132, 133),
-            msg_2=(133, 134),
-        )
-        meta_headers = {}
-        for msg, (ms, me) in meta_offsets.items():
-            mheader = []
-            for rec in np.arange(ms, me):
-                self.init_record(rec)
-                filepos = self.filepos
-                message_header = self.get_message_header()
-                # do not read zero blocks of data
-                if message_header["size"] == 0:
-                    break
-                message_header["record_number"] = self.record_number
-                message_header["filepos"] = filepos
-                mheader.append(message_header)
-            meta_headers[msg] = mheader
-        return meta_headers
-
-    def get_msg_5_data(self):
-        """Get MSG5 data."""
-        self.init_record(132)
-        self.rh.pos += LEN_MSG_HEADER + 12
-        # unpack msg header
-        msg_5 = _unpack_dictionary(
-            self._rh.read(LEN_MSG_5, width=1),
-            MSG_5,
-            self._rawdata,
-            byte_order=">",
-        )
-        msg_5["elevation_data"] = []
-        # unpack elevation cuts
-        for i in range(msg_5["number_elevation_cuts"]):
-            msg_5_elev = _unpack_dictionary(
-                self._rh.read(LEN_MSG_5_ELEV, width=1),
-                MSG_5_ELEV,
-                self._rawdata,
-                byte_order=">",
-            )
-            msg_5["elevation_data"].append(msg_5_elev)
-        return msg_5
-
-    def get_message_header(self):
-        """Read and unpack message header."""
-        self._rh.pos += 12
-        return _unpack_dictionary(
-            self._rh.read(LEN_MSG_HEADER, width=1),
-            MSG_HEADER,
-            self._rawdata,
-            byte_order=">",
-        )
 
     def get_data(self, sweep_number, moment=None):
         """Load sweep data from file."""
@@ -610,6 +434,100 @@ class NEXRADLevel2File(NEXRADRecordFile):
                 self.rh.pos += data_offset
                 data.append(self._rh.read(ngates, width=width).view(f">u{width}"))
             moments[name].update(data=data)
+
+    def get_message_header(self):
+        """Read and unpack message header."""
+        self._rh.pos += 12
+        return _unpack_dictionary(
+            self._rh.read(LEN_MSG_HEADER, width=1),
+            MSG_HEADER,
+            self._rawdata,
+            byte_order=">",
+        )
+    def __init__(self, filename, **kwargs):
+        super().__init__(filename, **kwargs)
+
+        # check compression
+
+        self._data_header = None
+        # get all metadata headers
+        # message 15, 13, 18, 3, 5 and 2
+        self._meta_header = None
+
+        # message 15
+        # RDA Clutter Map Data
+        # message 13
+        # RDA Clutter Filter Bypass Map
+        # message 18
+        # RDA Adaptable Parameters
+        # message 3
+        # RDA Performance/Maintenance Data
+        # message 5
+        # RDA Volume Coverage Data
+        self._msg_5_data = None
+        # message 2
+        # RDA Status Data
+
+        # message 31 headers
+        # Digital Radar Data Generic Format
+        self._data_header = None
+        self._msg_31_header = None
+        self._msg_31_data_header = None
+        self._data = OrderedDict()
+
+    def _check_record(self):
+        """Checks record for correct size.
+
+        Returns
+        -------
+        chk : bool
+            False, if record is truncated.
+        """
+        chk = self._rh.record.shape[0] == self.record_size
+        if not chk:
+            raise EOFError(f"Unexpected file end detected at record {self.rh.recnum}")
+        return chk
+
+    @property
+    def data(self):
+        """Retrieve data."""
+        return self._data
+
+    @property
+    def data_header(self):
+        """Retrieve data header."""
+        if self._data_header is None:
+            (
+                self._data_header,
+                self._msg_31_header,
+                self._msg_31_data_header,
+            ) = self.get_data_header()
+        return self._data_header
+
+    def get_moment(self, sweep_number, moment, mtype):
+        """Retrieve Moment according sweep_number and moment."""
+        sweep = self.data[sweep_number]
+        # create new sweep_data OrderedDict
+        if not sweep.get(mtype, False):
+            sweep[mtype] = OrderedDict()
+        # check if moment exist and return early
+        data = sweep[mtype].get(moment, False)
+        if data is not False:
+            return
+
+        data = OrderedDict()
+        data[moment] = self.msg_31_data_header[sweep_number]["msg_31_data_header"].pop(
+            moment
+        )
+        sweep.update(self.msg_31_data_header[sweep_number])
+        sweep[mtype].update(data)
+
+    @property
+    def meta_header(self):
+        """Retrieve metadat header."""
+        if self._meta_header is None:
+            self._meta_header = self.get_metadata_header()
+        return self._meta_header
 
     def get_data_header(self):
         """Load all data header from file."""
@@ -713,18 +631,100 @@ class NEXRADLevel2File(NEXRADRecordFile):
 
         return data_header, _msg_31_header, _msg_31_data_header
 
-    def _check_record(self):
-        """Checks record for correct size.
+    @property
+    def msg_31_header(self):
+        """Retrieve MSG31 Header."""
+        if self._msg_31_header is None:
+            (
+                self._data_header,
+                self._msg_31_header,
+                self._msg_31_data_header,
+            ) = self.get_data_header()
+        return self._msg_31_header
 
-        Returns
-        -------
-        chk : bool
-            False, if record is truncated.
-        """
-        chk = self._rh.record.shape[0] == self.record_size
-        if not chk:
-            raise EOFError(f"Unexpected file end detected at record {self.rh.recnum}")
-        return chk
+    def get_metadata_header(self):
+        """Get metadaata header"""
+        # data offsets
+        # ICD 2620010E
+        # 7.3.5 Metadata Record
+        meta_offsets = dict(
+            msg_15=(0, 77),
+            msg_13=(77, 126),
+            msg_18=(126, 131),
+            msg_3=(131, 132),
+            msg_5=(132, 133),
+            msg_2=(133, 134),
+        )
+        meta_headers = {}
+        for msg, (ms, me) in meta_offsets.items():
+            mheader = []
+            for rec in np.arange(ms, me):
+                self.init_record(rec)
+                filepos = self.filepos
+                message_header = self.get_message_header()
+                # do not read zero blocks of data
+                if message_header["size"] == 0:
+                    break
+                message_header["record_number"] = self.record_number
+                message_header["filepos"] = filepos
+                mheader.append(message_header)
+            meta_headers[msg] = mheader
+        return meta_headers
+
+    def get_msg_5_data(self):
+        """Get MSG5 data."""
+        self.init_record(132)
+        self.rh.pos += LEN_MSG_HEADER + 12
+        # unpack msg header
+        msg_5 = _unpack_dictionary(
+            self._rh.read(LEN_MSG_5, width=1),
+            MSG_5,
+            self._rawdata,
+            byte_order=">",
+        )
+        msg_5["elevation_data"] = []
+        # unpack elevation cuts
+        for i in range(msg_5["number_elevation_cuts"]):
+            msg_5_elev = _unpack_dictionary(
+                self._rh.read(LEN_MSG_5_ELEV, width=1),
+                MSG_5_ELEV,
+                self._rawdata,
+                byte_order=">",
+            )
+            msg_5["elevation_data"].append(msg_5_elev)
+        return msg_5
+
+    @property
+    def msg_31_data_header(self):
+        """Retrieve MSG31 data header."""
+        if self._msg_31_data_header is None:
+            (
+                self._data_header,
+                self._msg_31_header,
+                self._msg_31_data_header,
+            ) = self.get_data_header()
+        return self._msg_31_data_header
+
+    def get_sweep(self, sweep_number, moments=None):
+        """Retrieve sweep according sweep_number."""
+        if moments is None:
+            moments = self.msg_31_data_header[sweep_number]["msg_31_data_header"].keys()
+        # get selected coordinate type names
+        selected = [k for k in DATA_BLOCK_CONSTANT_IDENTIFIERS.keys() if k in moments]
+        for moment in selected:
+            self.get_moment(sweep_number, moment, "sweep_constant_data")
+
+        # get selected data type names
+        selected = [k for k in DATA_BLOCK_VARIABLE_IDENTIFIERS.keys() if k in moments]
+        for moment in selected:
+            self.get_moment(sweep_number, moment, "sweep_data")
+
+    @property
+    def msg_5(self):
+        """Retrieve MSG5 data."""
+        if self._msg_5_data is None:
+            self._msg_5_data = self.get_msg_5_data()
+        return self._msg_5_data
 
 
 # Figure 1 in Interface Control Document for the Archive II/User
