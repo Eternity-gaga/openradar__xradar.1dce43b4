@@ -552,7 +552,7 @@ class RainbowFile(RainbowFileBase):
                 # anglestep = float(anglestep)
                 # todo: correctly decode elevation angles
                 #   elevation can decode negative values
-                data = data * 360.0 / 2 ** float(blob["@depth"])
+                data = data * 360.0 / float(blob["@depth"]) ** 2
             blob["data"] = data
 
 
