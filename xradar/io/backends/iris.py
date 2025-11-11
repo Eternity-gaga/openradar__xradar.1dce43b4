@@ -3753,7 +3753,6 @@ class IrisArrayWrapper(BackendArray):
     """Wraps array of Iris RAW data."""
 
     def __init__(self, datastore, name, var):
-        self.datastore = datastore
         self.group = datastore._group
         if self.group != var["sweep_number"]:
             warnings.warn(
@@ -3780,7 +3779,6 @@ class IrisArrayWrapper(BackendArray):
             self.shape = (nrays,)
             self.dtype = np.dtype("uint16")
         elif name == "dtime_ms":
-            self.shape = (nrays,)
             self.dtype = np.dtype("int32")
         else:
             self.shape = (nrays, nbins)
