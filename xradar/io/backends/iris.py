@@ -269,7 +269,7 @@ def decode_time(data):
 
 def decode_string(data):
     """Decode string and strip NULL-bytes from end."""
-    return data.decode("utf-8").rstrip("\0")
+    return data.decode("utf-8").replace("\0", "")
 
 
 # IRIS Data Types and corresponding python struct format characters
