@@ -115,7 +115,7 @@ class XradarDataArrayAccessor(XradarAccessor):
         proj_crs : :py:class:`~pyproj.crs.CoordinateSystem`
         """
         radar = self.xarray_obj
-        return radar.pipe(get_crs)
+        return self.get_crs()
 
 
 @xr.register_dataset_accessor("xradar")
