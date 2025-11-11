@@ -508,8 +508,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
         data = sweep[mtype].get(moment, False)
         if data is not False:
             return
-
-        data = OrderedDict()
         data[moment] = self.msg_31_data_header[sweep_number]["msg_31_data_header"].pop(
             moment
         )
