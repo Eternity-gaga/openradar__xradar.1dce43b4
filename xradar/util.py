@@ -479,7 +479,6 @@ def ipol_time(ds, *, a1gate_idx=None, direction=None, **kwargs):
 @contextlib.contextmanager
 def _get_data_file(file, file_or_filelike):
     if file_or_filelike == "filelike":
-        _open = open
         if file[-3:] == ".gz":
             _open = gzip.open
         with _open(file, mode="r+b") as f:
