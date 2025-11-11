@@ -3431,7 +3431,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
 
     def _get_ray_record_offsets_and_data(self, sweep_number, raw_data, idx=None):
         """Get record numbers and ray offsets for specific sweep."""
-        sweep = self.data[sweep_number]
 
         # get rays per available data type
         rays_per_data_type = [
@@ -3441,7 +3440,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
         data_type_count = len(rays_per_data_type)
         ray_count = sum(rays_per_data_type)
         rnums = np.zeros((ray_count,), dtype=int)
-        roffs = np.zeros((ray_count,), dtype=int)
         phdr = self._product_hdr
         bins = phdr["product_end"]["number_bins"]
         single_data = np.zeros((bins + 6), dtype="int16")
@@ -3449,10 +3447,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
         # initialize first record
         self.init_record(sweep["record_number"])
         self.rh.pos = sweep["first_ray_byte_offset"]
-
-        #  get all ray record numbers and offsets
-        # also get data for
-        j = -1
         for i in range(ray_count):
             if idx is not None:
                 if (i % data_type_count) == idx:
@@ -3463,9 +3457,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
             else:
                 recnum, recoff = self.get_ray(single_data, skip=True)
             rnums[i] = recnum
-            roffs[i] = recoff
-
-        ray_offsets = np.stack([rnums, roffs], axis=-1)
         ray_offsets = ray_offsets.reshape(
             rays_per_data_type[0], len(rays_per_data_type), 2
         )
