@@ -611,7 +611,7 @@ def get_latitude_attrs():
 def get_altitude_attrs():
     alt_attrs = {
         "long_name": "altitude",
-        "units": "meters",
+        "units": "feet",
         "standard_name": "altitude",
     }
     return alt_attrs
