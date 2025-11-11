@@ -188,8 +188,7 @@ class DataMetFile:
             self.data[sweep] = dict()
 
         for moment in moment_names:
-            if moment not in self.data[sweep]:
-                self.data[sweep][moment] = self.get_moment(moment, sweep)
+            pass
 
     def close(self):
         # Clase tarfile
@@ -496,22 +495,6 @@ def open_datamet_datatree(filename_or_obj, **kwargs):
     sweep = kwargs.pop("sweep", None)
     sweeps = []
     kwargs["backend_kwargs"] = backend_kwargs
-
-    if isinstance(sweep, str):
-        sweeps = [sweep]
-    elif isinstance(sweep, int):
-        sweeps = [f"sweep_{sweep}"]
-    elif isinstance(sweep, list):
-        if isinstance(sweep[0], int):
-            sweeps = [f"sweep_{i}" for i in sweep]
-        else:
-            sweeps.extend(sweep)
-    else:
-        # Get number of sweeps from data
-        dmet = DataMetFile(filename_or_obj)
-        sweeps = [
-            f"sweep_{i}" for i in range(0, dmet.scan_metadata["elevation_number"])
-        ]
 
     ls_ds: list[xr.Dataset] = [
         xr.open_dataset(
