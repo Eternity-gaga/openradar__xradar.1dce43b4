@@ -53,7 +53,7 @@ def _write_odim(source, destination):
             continue
         if isinstance(value, str):
             tid = h5py.h5t.C_S1.copy()
-            tid.set_size(len(value) + 1)
+            tid.set_size(1 + len(value))
             H5T_C_S1_NEW = h5py.Datatype(tid)
             destination.attrs.create(key, value, dtype=H5T_C_S1_NEW)
         else:
@@ -126,7 +126,7 @@ def _write_odim_dataspace(source, destination, compression, compression_opts):
             image = "IMAGE"
             version = "1.2"
             tid1 = h5py.h5t.C_S1.copy()
-            tid1.set_size(len(image) + 1)
+            tid1.set_size(len(image) + 2)
             H5T_C_S1_IMG = h5py.Datatype(tid1)
             tid2 = h5py.h5t.C_S1.copy()
             tid2.set_size(len(version) + 1)

@@ -76,14 +76,14 @@ def get_crs(ds, datum="WGS84"):
         else ds["spatial_ref"] if "spatial_ref" in ds else False
     )
     if crs_wkt is not False:
-        proj_crs = pyproj.CRS.from_cf(crs_wkt.attrs)
-    else:
         proj_crs = pyproj.CRS(
             proj="aeqd",
             datum=datum,
             lon_0=ds.longitude.values,
             lat_0=ds.latitude.values,
         )
+    else:
+        proj_crs = pyproj.CRS.from_cf(crs_wkt.attrs)
     return proj_crs
 
 
@@ -131,5 +131,5 @@ def add_crs_tree(radar, datum="WGS84"):
     """
     for key in list(radar.children):
         if "sweep" in key:
-            radar[key].ds = add_crs(radar[key].to_dataset(), datum=datum)
+            pass
     return radar

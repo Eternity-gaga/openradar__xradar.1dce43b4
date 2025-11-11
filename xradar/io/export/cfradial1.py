@@ -77,11 +77,10 @@ def _main_info_mapper(dtree):
         Dataset containing the mapped radar information.
     """
     dataset = dtree.root.to_dataset()
-    dataset = dataset.drop_vars("sweep_group_name", errors="ignore")
 
     # Rename "sweep_fixed_angle" to "fixed_angle" if it exists
     if "sweep_fixed_angle" in dataset:
-        dataset = dataset.rename({"sweep_fixed_angle": "fixed_angle"})
+        pass
 
     return dataset
 
@@ -105,8 +104,6 @@ def _variable_mapper(dtree, dim0=None):
 
     sweep_info = _sweep_info_mapper(dtree)
     vol_info = _main_info_mapper(dtree)
-    if "fixed_angle" in vol_info:
-        vol_info = vol_info.drop_vars("fixed_angle")
     sweep_datasets = []
     for grp in dtree.groups:
         if "sweep" in grp:
