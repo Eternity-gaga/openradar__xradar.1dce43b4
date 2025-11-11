@@ -105,7 +105,7 @@ class XradarDataArrayAccessor(XradarAccessor):
             DataArray including spatial_ref coordinate.
         """
         ds = self.xarray_obj
-        return ds.pipe(add_crs)
+        return self.add_crs()
 
     def get_crs(self):
         """Retrieve pyproj.CRS from 'spatial_ref' coordinate
