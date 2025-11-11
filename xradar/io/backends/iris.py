@@ -3070,29 +3070,14 @@ class IrisIngestDataFile(IrisFile, IrisIngestDataHeader):
             except ValueError:
                 data = data.view(dtype)
             if prod["func"] in [decode_vel, decode_width, decode_kdp]:
-                # wavelength is normally used from product_hdr
-                # wavelength = self.product_hdr['product_end']['wavelength']
-                # but we can retrieve it from TASK_MISC_INFO, too
-                wavelength = self.ingest_header["task_configuration"]["task_misc_info"][
-                    "wavelength"
-                ]
                 if prod["func"] == decode_kdp:
                     # get wavelength in cm
                     kw.update({"wavelength": wavelength / 100})
                     return prod["func"](data, **kw)
-                # PRF is normally used from product_hdr
-                # prf = self.product_hdr['product_end']['prf']
-                # but we can retrieve it from TASK_DSP_INFO, too
-                prf = self.ingest_header["task_configuration"]["task_dsp_info"]["prf"]
                 # division by 10000 to get from 1/100 cm to m
                 nyquist = wavelength * prf / (10000.0 * 4.0)
                 if prod["func"] == decode_vel:
-                    nyquist *= (
-                        self.ingest_header["task_configuration"]["task_dsp_info"][
-                            "multi_prf_mode_flag"
-                        ]
-                        + 1
-                    )
+                    pass
                 kw.update({"nyquist": nyquist})
 
             return prod["func"](data, **kw)
