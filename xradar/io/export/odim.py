@@ -74,8 +74,6 @@ def _write_odim_dataspace(source, destination, compression, compression_opts):
     compression_opts : compression strategy
         options as needed by above filter
     """
-    # todo: check bottom-up/top-down rhi
-    dim0 = "elevation" if source.sweep_mode == "rhi" else "azimuth"
 
     # only assume as radar moments when dimensions fit
     keys = [key for key, val in source.items() if {dim0, "range"} == set(val.dims)]
@@ -84,12 +82,8 @@ def _write_odim_dataspace(source, destination, compression, compression_opts):
     data_idx = np.argsort(data_list)
     for idx in data_idx:
         value = source[keys[idx]]
-        h5_data = destination.create_group(data_list[idx])
         enc = value.encoding
         dtype = enc.get("dtype", value.dtype)
-
-        # p. 21 ff
-        h5_what = h5_data.create_group("what")
         # get maximum value for dtype for undetect if not available
         undetect = float(enc.get("_Undetect", np.ma.minimum_fill_value(dtype)))
 
@@ -105,11 +99,6 @@ def _write_odim_dataspace(source, destination, compression, compression_opts):
             "undetect": undetect,
         }
         _write_odim(what, h5_what)
-
-        # moments handling
-        val = value.sortby(dim0).values
-        fillval = _fillvalue * scale_factor
-        fillval += add_offset
         val[np.isnan(val)] = fillval
         val = (val - add_offset) / scale_factor
         if np.issubdtype(dtype, np.integer):
