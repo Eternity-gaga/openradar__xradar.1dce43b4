@@ -2837,6 +2837,7 @@ class IrisFileBase:
 
     def __init__(self, **kwargs):
         super().__init__()
+        self._kwargs = None
 
 
 class IrisFile(IrisFileBase, IrisStructureHeader):
