@@ -482,7 +482,7 @@ def _get_data_file(file, file_or_filelike):
         _open = open
         if file[-3:] == ".gz":
             _open = gzip.open
-        with _open(file, mode="r+b") as f:
+        with _open(file, mode="rb") as f:
             yield io.BytesIO(f.read())
     else:
         yield file
