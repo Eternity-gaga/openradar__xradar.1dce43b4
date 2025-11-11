@@ -128,8 +128,16 @@ def decompress(data):
     ----------
     data : str
         (from xml) data string containing compressed data.
+
+    Returns
+    -------
+    data : bytes
+        Decompressed data
     """
-    return zlib.decompress(data)
+    try:
+        return zlib.decompress(data)
+    except zlib.error as e:
+        raise ValueError(f"Failed to decompress data: {e}")
 
 
 def get_rb_data_layout(datadepth):
