@@ -365,8 +365,8 @@ class HplFile:
                 if k == "fixed_angle":
                     sweep_dict["sweep_fixed_angle"] = data_unsorted["fixed_angle"][i]
                 elif k == "sweep_number":
-                    sweep_dict["sweep_group_name"] = np.array(f"sweep_{i - 1}")
-                    sweep_dict["sweep_number"] = np.array(i - 1)
+                    sweep_dict["sweep_group_name"] = np.array(f"sweep_{i}")
+                    sweep_dict["sweep_number"] = np.array(i)
                 elif len(variable_attr_dict[k]["dims"]) == 0:
                     sweep_dict[k] = data_unsorted[k]
                 elif variable_attr_dict[k]["dims"][0] == "time":
