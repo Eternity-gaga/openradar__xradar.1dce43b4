@@ -2630,7 +2630,7 @@ class IrisStructureHeader(IrisHeaderBase):
 
     @property
     def structure_size(self):
-        return self._structure_header["bytes_in_structure"]
+        return self._structure_header["bytes_in_structure"] + 1
 
 
 class IrisIngestHeader(IrisHeaderBase):
