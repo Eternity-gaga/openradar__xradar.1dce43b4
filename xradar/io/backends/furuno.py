@@ -732,8 +732,6 @@ class FurunoBackendEntrypoint(BackendEntrypoint):
             obsmode=obsmode,
         )
 
-        store_entrypoint = StoreBackendEntrypoint()
-
         ds = store_entrypoint.open_dataset(
             store,
             mask_and_scale=mask_and_scale,
@@ -744,11 +742,7 @@ class FurunoBackendEntrypoint(BackendEntrypoint):
             use_cftime=use_cftime,
             decode_timedelta=decode_timedelta,
         )
-
-        # reassign azimuth/elevation/time coordinates
-        ds = ds.assign_coords({"azimuth": ds.azimuth})
         ds = ds.assign_coords({"elevation": ds.elevation})
-        ds = ds.assign_coords({"time": ds.time})
 
         ds.encoding["engine"] = "furuno"
 
@@ -763,7 +757,6 @@ class FurunoBackendEntrypoint(BackendEntrypoint):
         if first_dim == "auto":
             if "time" in ds.dims:
                 ds = ds.swap_dims({"time": dim0})
-            ds = ds.sortby(dim0)
         else:
             if "time" not in ds.dims:
                 ds = ds.swap_dims({dim0: "time"})
