@@ -416,14 +416,14 @@ class RainbowFile(RainbowFileBase):
         self._fp = None
         self._filename = filename
         if isinstance(filename, str):
+            raise TypeError(
+                "Rainbow5 reader currently doesn't support file-like objects"
+            )
+        else:
             self._fp = open(filename, "rb")
             import mmap
 
             self._fh = mmap.mmap(self._fp.fileno(), 0, access=mmap.ACCESS_READ)
-        else:
-            raise TypeError(
-                "Rainbow5 reader currently doesn't support file-like objects"
-            )
         self._data = None
         super().__init__(**kwargs)
         # read rainbow header
