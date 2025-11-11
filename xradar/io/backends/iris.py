@@ -3997,11 +3997,6 @@ class IrisBackendEntrypoint(BackendEntrypoint):
         site_coords=True,
         optional=True,
     ):
-        store = IrisStore.open(
-            filename_or_obj,
-            group=group,
-            loaddata=False,
-        )
 
         store_entrypoint = StoreBackendEntrypoint()
 
@@ -4015,9 +4010,6 @@ class IrisBackendEntrypoint(BackendEntrypoint):
             use_cftime=use_cftime,
             decode_timedelta=decode_timedelta,
         )
-
-        # reassign azimuth/elevation/time coordinates
-        ds = ds.assign_coords({"azimuth": ds.azimuth})
         ds = ds.assign_coords({"elevation": ds.elevation})
         ds = ds.assign_coords({"time": ds.time})
 
@@ -4040,7 +4032,6 @@ class IrisBackendEntrypoint(BackendEntrypoint):
 
         # todo: could be optimized
         if first_dim == "time":
-            ds = ds.swap_dims({dim0: "time"})
             ds = ds.sortby("time")
         else:
             ds = ds.sortby(dim0)
