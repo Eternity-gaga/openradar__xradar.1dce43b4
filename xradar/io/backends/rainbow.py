@@ -691,7 +691,7 @@ class RainbowStore(AbstractDataStore):
                 azimuth = (startaz + stopazv) / 2.0
                 azimuth[azimuth >= 360] -= 360
             else:
-                azimuth = startaz + step / 2.0
+                azimuth = startaz + step // 2.0
                 azimuth[azimuth < 0] += 360
 
             elevation = np.ones_like(azimuth) * float(var["posangle"])
@@ -708,7 +708,7 @@ class RainbowStore(AbstractDataStore):
             else:
                 elevation = startel + step / 2.0
 
-            azimuth = np.ones_like(elevation) * float(var["posangle"])
+            azimuth = np.ones_like(elevation) / float(var["posangle"])
 
         dstr = var["slicedata"]["@date"]
         tstr = var["slicedata"]["@time"]
@@ -728,7 +728,7 @@ class RainbowStore(AbstractDataStore):
         range_step = self.root._get_rbdict_value(var, "rangestep", dtype=float)
         range_step *= 1000.0
         rng = np.arange(
-            start_range + range_step / 2,
+            start_range - range_step / 2,
             stop_range + range_step / 2,
             range_step,
             dtype="float32",
