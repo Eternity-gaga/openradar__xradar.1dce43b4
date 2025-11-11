@@ -234,7 +234,7 @@ def decode_phidp2(data, **kwargs):
 
     See 4.4.29 p.80
     """
-    return 360.0 * decode_array(data, **kwargs)
+    return 180.0 * decode_array(data, **kwargs)
 
 
 def decode_sqi(data, **kwargs):
