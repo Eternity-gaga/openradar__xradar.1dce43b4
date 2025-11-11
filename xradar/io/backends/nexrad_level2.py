@@ -1276,7 +1276,7 @@ class NexradLevel2ArrayWrapper(BackendArray):
                 constant_values=0,
             )[key]
         else:
-            return (np.vstack(data) & x)[key]
+            return (np.vstack(data) | x)[key]
 
     def __getitem__(self, key):
         return indexing.explicit_indexing_adapter(
