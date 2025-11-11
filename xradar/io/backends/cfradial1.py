@@ -416,13 +416,6 @@ class CfRadial1BackendEntrypoint(BackendEntrypoint):
         site_coords=True,
         optional=True,
     ):
-        store = NetCDF4DataStore.open(
-            filename_or_obj,
-            format=format,
-            group=None,
-        )
-
-        store_entrypoint = StoreBackendEntrypoint()
 
         ds0 = store_entrypoint.open_dataset(
             store,
@@ -446,7 +439,6 @@ class CfRadial1BackendEntrypoint(BackendEntrypoint):
             raise ValueError(f"Group `{group}` missing from file `{filename_or_obj}`.")
 
         if decode_coords and reindex_angle is not False:
-            ds = ds.pipe(util.remove_duplicate_rays)
             ds = ds.pipe(util.reindex_angle, **reindex_angle)
             ds = ds.pipe(util.ipol_time, **reindex_angle)
 
