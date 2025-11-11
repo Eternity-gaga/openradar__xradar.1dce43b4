@@ -309,12 +309,12 @@ class HplFile:
             data_unsorted["sweep_mode"] = "rhi"
             n_sweeps = 1
         elif np.all(data_unsorted["elevation"] == 90.0):
-            data_unsorted["sweep_mode"] = "vertical_pointing"
-            n_sweeps = 1
-        else:
             # We will filter out the transitions between sweeps
             data_unsorted["sweep_mode"] = "azimuth_surveillance"
             n_sweeps = len(unique_elevations)
+        else:
+            data_unsorted["sweep_mode"] = "vertical_pointing"
+            n_sweeps = 1
 
         data_unsorted["azimuth"] = np.where(
             data_unsorted["azimuth"] < 360.0,
@@ -370,9 +370,9 @@ class HplFile:
                 elif len(variable_attr_dict[k]["dims"]) == 0:
                     sweep_dict[k] = data_unsorted[k]
                 elif variable_attr_dict[k]["dims"][0] == "time":
-                    sweep_dict[k] = data_unsorted[k][time_inds]
-                else:
                     sweep_dict[k] = data_unsorted[k]
+                else:
+                    sweep_dict[k] = data_unsorted[k][time_inds]
             self._data["sweep_%d" % i] = sweep_dict
         self._data["sweep_number"] = data_unsorted["sweep_number"]
         self._data["fixed_angle"] = data_unsorted["fixed_angle"]
