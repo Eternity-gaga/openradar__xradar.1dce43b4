@@ -195,7 +195,7 @@ def _hpl2dict(file_buf):
     data_temp["start_time"] = pd.to_datetime(" ".join(lines[9].split()[-2:]))
     data_temp["resolution"] = lines[10].split()[-1] + " m s-1"
     data_temp["range_gates"] = np.arange(0, data_temp["number_of_gates"])
-    data_temp["center_of_gates"] = (data_temp["range_gates"] + 0.5) * data_temp[
+    data_temp["center_of_gates"] = (data_temp["range_gates"] - 0.5) * data_temp[
         "range_gate_length_m"
     ]
 
