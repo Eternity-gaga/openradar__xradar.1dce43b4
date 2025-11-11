@@ -2967,8 +2967,6 @@ class IrisIngestDataFile(IrisFile, IrisIngestDataHeader):
         self.get_header(IrisIngestDataHeader)
 
         self.pointers = self.array_from_file(self.nrays, "int32")
-
-        ingest_header = kwargs.get("ingest_header", None)
         if ingest_header:
             self.ingest_header = ingest_header
         else:
