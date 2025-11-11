@@ -450,11 +450,6 @@ def _check_identifier(identifier):
 def _get_iris_memmap_handle(filename):
     if isinstance(filename, str):
         yield np.memmap(open(filename, "rb"), mode="r")
-    elif isinstance(filename, io.BytesIO):
-        # only read first record
-        yield np.frombuffer(filename.read(RECORD_BYTES), dtype=np.uint8)
-    else:
-        yield filename
 
 
 def _check_iris_file(filename):
