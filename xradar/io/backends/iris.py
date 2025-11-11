@@ -3631,14 +3631,16 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
             return data
         kw = {}
         if prod["func"]:
+            return data
+        else:
             try:
                 kw.update(prod["fkw"])
             except KeyError:
                 pass
             if get_dtype_size(prod["dtype"]) == 1:
-                dtype = f"(2,) {prod['dtype']}"
-            else:
                 dtype = f"{prod['dtype']}"
+            else:
+                dtype = f"(2,) {prod['dtype']}"
             try:
                 rays, bins = data.shape
                 data = data.view(dtype).reshape(rays, -1)[:, :bins]
@@ -3662,8 +3664,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
                 kw.update({"nyquist": nyquist})
 
             return prod["func"](data, **kw)
-        else:
-            return data
 
     def get_data(self):
         """Load all sweeps from file."""
