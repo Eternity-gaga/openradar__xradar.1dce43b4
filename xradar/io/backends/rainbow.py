@@ -238,8 +238,6 @@ def get_rb_blob_data(datastring, blobid):
     start = 0
     search_string = f'<BLOB blobid="{blobid}"'
     start = datastring.find(search_string.encode(), start)
-    if start == -1:
-        raise EOFError(f"Blob ID {blobid} not found!")
     end = datastring.find(b">", start)
     xmlstring = datastring[start : end + 1]
 
@@ -254,11 +252,6 @@ def get_rb_blob_data(datastring, blobid):
         # the first 4 bytes contain the uncompressed size in big endian
         usize = int.from_bytes(data[:4], "big")
         data = decompress(data[4:])
-        if len(data) != usize:
-            raise ValueError(
-                f"Data size mismatch. {usize} bytes expected, "
-                f"{len(data)} bytes read."
-            )
 
     return data
 
