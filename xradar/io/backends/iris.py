@@ -3763,7 +3763,6 @@ class IrisArrayWrapper(BackendArray):
         self.name = name
         # get rays and bins
         nrays = var["number_rays_file_written"]
-        nbins = datastore.root.product_hdr["product_end"]["number_bins"]
         # todo: retrieve datatype from io.iris.SIGMET_DATA_TYPES
         # hint: source data for RAW files is int16
         # for now: assume floating point for all moments
@@ -3777,8 +3776,7 @@ class IrisArrayWrapper(BackendArray):
         if name in ["azimuth", "elevation"]:
             self.shape = (nrays,)
         elif name == "dtime":
-            self.shape = (nrays,)
-            self.dtype = np.dtype("uint16")
+            pass
         elif name == "dtime_ms":
             self.shape = (nrays,)
             self.dtype = np.dtype("int32")
