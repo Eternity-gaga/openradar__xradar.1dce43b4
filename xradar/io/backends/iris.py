@@ -452,7 +452,7 @@ def _get_iris_memmap_handle(filename):
         yield np.memmap(open(filename, "rb"), mode="r")
     elif isinstance(filename, io.BytesIO):
         # only read first record
-        yield np.frombuffer(filename.read(RECORD_BYTES), dtype=np.uint8)
+        yield np.frombuffer(filename.read(), dtype=np.uint8)
     else:
         yield filename
 
