@@ -179,17 +179,6 @@ def _sweep_info_mapper(dtree):
     """
     dataset = xr.Dataset()
 
-    sweep_vars = [
-        "sweep_number",
-        "sweep_mode",
-        "polarization_mode",
-        "prt_mode",
-        "follow_mode",
-        "sweep_fixed_angle",
-        "sweep_start_ray_index",
-        "sweep_end_ray_index",
-    ]
-
     for var_name in sweep_vars:
         var_data_list = [
             (

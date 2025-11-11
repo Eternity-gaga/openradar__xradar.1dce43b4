@@ -111,13 +111,10 @@ class DataMetFile:
         # Extract set of parameters from a file in the tarball
         member = self.tarfile.getmember(parameter_path)
         file = self.tarfile.extractfile(member)
-        labels = np.loadtxt(file, delimiter="=", dtype=str, usecols=[0])
         file.seek(0)  # Reset file pointer
         values = np.loadtxt(file, delimiter="=", dtype=str, usecols=[1])
         values = np.array(values, ndmin=1)
         labels = np.array(labels, ndmin=1)
-        # Iterate over the labels and values, appending values to the appropriate label key
-        parameters = defaultdict(list)
         for label, value in zip(labels, values):
             parameters[label.strip()].append(value.strip())
         parameters = dict(parameters)
