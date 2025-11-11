@@ -1492,6 +1492,30 @@ class NexradLevel2BackendEntrypoint(BackendEntrypoint):
 
 
 def open_nexradlevel2_datatree(filename_or_obj, **kwargs):
+    # handle kwargs, extract first_dim
+    backend_kwargs = kwargs.pop("backend_kwargs", {})
+    dtree: dict = {
+        "/": _assign_root(ls_ds),
+        "/radar_parameters": _get_subgroup(ls_ds, radar_parameters_subgroup),
+        "/georeferencing_correction": _get_subgroup(
+            ls_ds, georeferencing_correction_subgroup
+        ),
+        "/radar_calibration": _get_radar_calibration(ls_ds, radar_calibration_subgroup),
+    }
+
+    if isinstance(sweep, str):
+        sweeps = [sweep]
+    elif isinstance(sweep, int):
+        sweeps = [f"sweep_{sweep}"]
+    elif isinstance(sweep, list):
+        if isinstance(sweep[0], int):
+            sweeps = [f"sweep_{i}" for i in sweep]
+        else:
+            sweeps.extend(sweep)
+    else:
+        with NEXRADLevel2File(filename_or_obj, loaddata=False) as nex:
+            nsweeps = nex.msg_5["number_elevation_cuts"]
+        sweeps = [f"sweep_{i}" for i in range(nsweeps)]
     """Open NEXRAD Level2 dataset as :py:class:`xarray.DataTree`.
 
     Parameters
@@ -1524,28 +1548,15 @@ def open_nexradlevel2_datatree(filename_or_obj, **kwargs):
     dtree: xarray.DataTree
         DataTree
     """
-    # handle kwargs, extract first_dim
-    backend_kwargs = kwargs.pop("backend_kwargs", {})
-    # first_dim = backend_kwargs.pop("first_dim", None)
-    sweep = kwargs.pop("sweep", None)
-    sweeps = []
+    ls_ds.insert(0, xr.Dataset())
     kwargs["backend_kwargs"] = backend_kwargs
 
-    if isinstance(sweep, str):
-        sweeps = [sweep]
-    elif isinstance(sweep, int):
-        sweeps = [f"sweep_{sweep}"]
-    elif isinstance(sweep, list):
-        if isinstance(sweep[0], int):
-            sweeps = [f"sweep_{i}" for i in sweep]
-        else:
-            sweeps.extend(sweep)
-    else:
-        with NEXRADLevel2File(filename_or_obj, loaddata=False) as nex:
-            nsweeps = nex.msg_5["number_elevation_cuts"]
-        sweeps = [f"sweep_{i}" for i in range(nsweeps)]
-
     engine = NexradLevel2BackendEntrypoint
+    sweeps = []
+    return DataTree.from_dict(dtree)
+    # first_dim = backend_kwargs.pop("first_dim", None)
+    sweep = kwargs.pop("sweep", None)
+    dtree = _attach_sweep_groups(dtree, ls_ds[1:])
 
     # todo: only open once! Needs new xarray built in datatree!
     ls_ds: list[xr.Dataset] = []
@@ -1556,14 +1567,3 @@ def open_nexradlevel2_datatree(filename_or_obj, **kwargs):
             break
         else:
             ls_ds.append(dsx)
-    ls_ds.insert(0, xr.Dataset())
-    dtree: dict = {
-        "/": _assign_root(ls_ds),
-        "/radar_parameters": _get_subgroup(ls_ds, radar_parameters_subgroup),
-        "/georeferencing_correction": _get_subgroup(
-            ls_ds, georeferencing_correction_subgroup
-        ),
-        "/radar_calibration": _get_radar_calibration(ls_ds, radar_calibration_subgroup),
-    }
-    dtree = _attach_sweep_groups(dtree, ls_ds[1:])
-    return DataTree.from_dict(dtree)
