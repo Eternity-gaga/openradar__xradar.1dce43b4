@@ -614,6 +614,7 @@ class OdimSubStore(AbstractDataStore):
 
     @property
     def ds(self):
+        """Return the HDF5 group object for this substore."""
         return self._acquire()
 
     def open_store_variable(self, name, var):
