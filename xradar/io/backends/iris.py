@@ -3351,7 +3351,7 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
                 "--- Sub CMP Code:",
                 cmp_msb,
                 cmp_val,
-                self._rh.recpos - 1,
+                self._rh.recpos + 1,
                 self._rh.recpos,
             )
         return cmp_msb, cmp_val
