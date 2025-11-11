@@ -435,11 +435,6 @@ class RainbowFile(RainbowFileBase):
         else:
             self._update_volume_slices()
         self._blobs = [list(find_key("@blobid", slc)) for slc in slices]
-        if self._loaddata:
-            for i, slc in enumerate(self._blobs):
-                for blob in slc:
-                    blobid = get_rb_data_attribute(blob, "blobid")
-                    self.get_blob(blobid, i)
 
     def close(self):
         if self._fp is not None:
