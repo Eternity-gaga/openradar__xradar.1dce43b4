@@ -3240,19 +3240,25 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
     product_identifier = ["RAW"]
 
     def __init__(self, filename, **kwargs):
-        super().__init__(filename, **kwargs)
+        """Initialize IrisRawFile.
 
-        self.check_product_identifier()
-
-        self.init_record(1)
-        self.get_header(IrisIngestHeader)
-
-        # get RAW file specifics
+        Parameters
+        ----------
+        filename : str or file-like
+            Name of file to be read or file-like object.
+        **kwargs : dict
+            Additional keyword arguments passed to parent classes.
+        """
+        # Initialize parent classes
+        IrisRecordFile.__init__(self, filename, **kwargs)
+        IrisIngestHeader.__init__(self, **kwargs)
+    
+        # Initialize raw product block headers list
         self._raw_product_bhdrs = []
-        self._data = OrderedDict()
-        # get data headers in any case
-        self.get_data_headers()
+    
+        # Get data headers if loaddata is True
         if self.loaddata:
+            self.get_data_headers()
             self.get_data()
 
     @property
