@@ -480,7 +480,7 @@ class MRR2ArrayWrapper(BackendArray):
     ):
         self.data = data
         self.shape = data.shape
-        self.dtype = np.dtype("float64")
+        self.dtype = np.dtype("float32")
 
     def __getitem__(self, key: tuple):
         return indexing.explicit_indexing_adapter(
