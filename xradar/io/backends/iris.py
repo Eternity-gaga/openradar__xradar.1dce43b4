@@ -2625,7 +2625,7 @@ class IrisStructureHeader(IrisHeaderBase):
     @property
     def structure_format(self):
         return STRUCTURE_HEADER_FORMAT_VERSION[
-            self._structure_header["format_version"]
+            self._structure_header["version"]
         ]["name"]
 
     @property
