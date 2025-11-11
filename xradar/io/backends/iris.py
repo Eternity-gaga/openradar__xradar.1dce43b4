@@ -364,7 +364,7 @@ def _get_struct_dtype(dictionary):
         try:
             dtypes.append((k, v["dtype"]))
         except KeyError:
-            dtypes.append((k, f"S{v['fmt'][:-1]}"))
+            dtypes.append((k, f"S{v['fmt'][1:]}"))
 
     return np.dtype(dtypes)
 
