@@ -2618,9 +2618,14 @@ class IrisStructureHeader(IrisHeaderBase):
 
     @property
     def structure_identifier(self):
-        return STRUCTURE_HEADER_IDENTIFIERS[
-            self._structure_header["structure_identifier"]
-        ]["name"]
+        """Return the structure identifier from the header.
+    
+        Returns
+        -------
+        int
+            The structure identifier value from the header
+        """
+        return self._structure_header["structure_identifier"]
 
     @property
     def structure_format(self):
