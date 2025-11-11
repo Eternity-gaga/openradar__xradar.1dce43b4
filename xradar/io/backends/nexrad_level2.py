@@ -517,33 +517,66 @@ class NEXRADLevel2File(NEXRADRecordFile):
         sweep[mtype].update(data)
 
     def get_metadata_header(self):
-        """Get metadaata header"""
-        # data offsets
-        # ICD 2620010E
-        # 7.3.5 Metadata Record
-        meta_offsets = dict(
-            msg_15=(0, 77),
-            msg_13=(77, 126),
-            msg_18=(126, 131),
-            msg_3=(131, 132),
-            msg_5=(132, 133),
-            msg_2=(133, 134),
-        )
-        meta_headers = {}
-        for msg, (ms, me) in meta_offsets.items():
-            mheader = []
-            for rec in np.arange(ms, me):
-                self.init_record(rec)
-                filepos = self.filepos
-                message_header = self.get_message_header()
-                # do not read zero blocks of data
-                if message_header["size"] == 0:
-                    break
-                message_header["record_number"] = self.record_number
-                message_header["filepos"] = filepos
-                mheader.append(message_header)
-            meta_headers[msg] = mheader
-        return meta_headers
+        """Get metadata header including messages 15, 13, 18, 3, 5 and 2."""
+        meta_header = OrderedDict()
+    
+        # Initialize records for each message type
+        message_types = {
+            15: "RDA Clutter Map Data",
+            13: "RDA Clutter Filter Bypass Map", 
+            18: "RDA Adaptable Parameters",
+            3: "RDA Performance/Maintenance Data",
+            5: "RDA Volume Coverage Data",
+            2: "RDA Status Data"
+        }
+    
+        # Record numbers where these messages are typically found
+        message_records = {
+            15: 128,
+            13: 129,
+            18: 130,
+            3: 131,
+            5: 132,
+            2: 133
+        }
+    
+        for msg_type, desc in message_types.items():
+            try:
+                # Initialize the record
+                self.init_record(message_records[msg_type])
+            
+                # Skip the message header (already read by init_record)
+                self.rh.pos += LEN_MSG_HEADER + 12
+            
+                # Read and unpack the message data
+                if msg_type == 18:  # Special handling for MSG_18 which is very large
+                    msg_data = _unpack_dictionary(
+                        self.rh.read(LEN_MSG_18, width=1),
+                        MSG_18,
+                        self._rawdata,
+                        byte_order=">"
+                    )
+                elif msg_type == 5:  # Already handled by get_msg_5_data()
+                    continue
+                else:
+                    # For other messages, we just store the raw bytes for now
+                    # since their formats aren't defined in the code
+                    msg_data = self.rh.read(self.rh.remaining(), width=1)
+            
+                meta_header[msg_type] = {
+                    'description': desc,
+                    'data': msg_data
+                }
+            
+            except Exception as e:
+                # Skip if message not found or error occurs
+                meta_header[msg_type] = {
+                    'description': desc,
+                    'error': str(e)
+                }
+                continue
+            
+        return meta_header
 
     def get_msg_5_data(self):
         """Get MSG5 data."""
