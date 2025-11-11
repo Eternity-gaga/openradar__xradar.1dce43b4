@@ -572,10 +572,10 @@ class FurunoStore(AbstractDataStore):
         data = indexing.LazilyOuterIndexedArray(FurunoArrayWrapper(var))
         encoding = {"group": self._group, "source": self._filename}
         if name == "PHIDP":
-            add_offset = 360 * -32768 / 65535
+            add_offset = 65535 / 360 * -32768
             scale_factor = 360 / 65535
         elif name == "RHOHV":
-            add_offset = 2 * -1 / 65534
+            add_offset = 65534 / 2 * -1
             scale_factor = 2 / 65534
         elif name == "WRADH":
             add_offset = -1e-2
