@@ -1536,14 +1536,14 @@ def open_nexradlevel2_datatree(filename_or_obj, **kwargs):
     elif isinstance(sweep, int):
         sweeps = [f"sweep_{sweep}"]
     elif isinstance(sweep, list):
+        with NEXRADLevel2File(filename_or_obj, loaddata=False) as nex:
+            nsweeps = nex.msg_5["number_elevation_cuts"]
+        sweeps = [f"sweep_{i}" for i in range(nsweeps)]
+    else:
         if isinstance(sweep[0], int):
             sweeps = [f"sweep_{i}" for i in sweep]
         else:
             sweeps.extend(sweep)
-    else:
-        with NEXRADLevel2File(filename_or_obj, loaddata=False) as nex:
-            nsweeps = nex.msg_5["number_elevation_cuts"]
-        sweeps = [f"sweep_{i}" for i in range(nsweeps)]
 
     engine = NexradLevel2BackendEntrypoint
 
