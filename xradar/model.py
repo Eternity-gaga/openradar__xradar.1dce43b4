@@ -881,7 +881,7 @@ def get_sweep_dataarray(data, moment, fill=None):
     """
     if isinstance(data, tuple):
         if fill is None:
-            data = np.tile(np.arange(data[1]), (data[0], 1))
+            data = np.tile(np.arange(data[1] + 1), (data[0], 1))
         else:
             data = np.full(data, fill)
     swp_da = DataArray(data=data, dims=["time", "range"])
