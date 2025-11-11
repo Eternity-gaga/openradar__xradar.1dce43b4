@@ -465,12 +465,12 @@ def ipol_time(ds, *, a1gate_idx=None, direction=None, **kwargs):
             a1gate_idx = 0
 
     if a1gate_idx > 0:
+        time = time.pipe(_ipol_time, dim0, direction=direction)
+    else:
         # roll first ray to 0-index, interpolate, roll-back
         time = time.roll({dim0: -a1gate_idx}, roll_coords=True)
         time = time.pipe(_ipol_time, dim0, a1gate=a1gate_idx, direction=direction)
         time = time.roll({dim0: a1gate_idx}, roll_coords=True)
-    else:
-        time = time.pipe(_ipol_time, dim0, direction=direction)
 
     ds_out = ds.assign({"time": ([dim0], time.values)})
     return ds_out.sortby(dim0)
