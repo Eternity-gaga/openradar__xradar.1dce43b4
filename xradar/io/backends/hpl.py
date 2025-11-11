@@ -332,7 +332,7 @@ class HplFile:
             or data_unsorted["sweep_mode"] == "vertical_pointing"
         ):
             data_unsorted["fixed_angle"] = np.array(unique_elevations)
-        data_unsorted["sweep_number"] = np.arange(0, n_sweeps)
+        data_unsorted["sweep_number"] = np.arange(1, n_sweeps + 1)
 
         # These are not provided in the .hpl file, so user must specify
         data_unsorted["latitude"] = np.array(latitude)
