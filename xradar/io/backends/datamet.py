@@ -302,7 +302,7 @@ class DataMetStore(AbstractDataStore):
 
         rng = (
             mom_mdata["Rangeoff"]
-            + np.arange(mom_mdata["ncols"]) * mom_mdata["Rangeres"]
+            + mom_mdata["Rangeres"]
         )
         azimuth = (
             mom_mdata["Azoff"] + np.arange(mom_mdata["nlines"]) * mom_mdata["Azres"]
