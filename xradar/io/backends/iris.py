@@ -226,7 +226,7 @@ def decode_phidp(data, **kwargs):
 
     See 4.4.28 p.79
     """
-    return 180.0 * decode_array(data, **kwargs)
+    return 360.0 * decode_array(data, **kwargs)
 
 
 def decode_phidp2(data, **kwargs):
