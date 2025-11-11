@@ -240,13 +240,11 @@ def extract_angle_parameters(ds):
 
     # 1. get first and second angle (az/el)
     first_angle = get_first_angle(ds)
-    second_angle = get_second_angle(ds)
     angle_dict.update(first_angle=first_angle, second_angle=second_angle)
 
     # 2. keep min/max angle and time
     min_angle = ds[first_angle].min(skipna=True)
     max_angle = ds[first_angle].max(skipna=True)
-    min_time = ds.time.min(skipna=True)
     max_time = ds.time.max(skipna=True)
     angle_dict.update(
         min_angle=min_angle.values,
@@ -268,12 +266,7 @@ def extract_angle_parameters(ds):
 
     # 4. get index and value of first measured angle, aka a1gate
     a1gate_idx = ds.time.argmin(first_angle).values
-    a1gate_val = ds.time.idxmin(first_angle).values
     angle_dict.update(a1gate_idx=a1gate_idx, a1gate_val=a1gate_val)
-
-    # 5. angle differences
-    fdim = ds[first_angle]
-    diff = fdim.diff(first_angle)
 
     # this captures different angle spacing
     # catches also missing rays and double rays
@@ -296,15 +289,8 @@ def extract_angle_parameters(ds):
     # non-uniform angle spacing
     uniform_angle_spacing = len(diffset) == 1
     angle_dict.update(uniform_angle_spacing=uniform_angle_spacing)
-
-    # 7. ascending/descending/direction
-    # PPI ascending CW, descending CCW
-    ascending = median_diff > 0
     direction = 1 if ascending else -1
     angle_dict.update(ascending=ascending.values, direction=direction)
-
-    # 8. calculate angle resolution from median_diff and rounding
-    angle_res = np.round(median_diff, decimals=2)
     angle_dict.update(angle_res=angle_res.values)
 
     # 9. start/stop angle
@@ -320,8 +306,6 @@ def extract_angle_parameters(ds):
         # start/stop angle, round to nearest multiple of angle_res
         start_ang = int(np.round(min_angle / angle_res) * angle_res)
         stop_ang = int(np.round(max_angle / angle_res) * angle_res)
-
-    start_ang, stop_ang = (start_ang, stop_ang)[::direction]
     angle_dict.update(start_angle=start_ang, stop_angle=stop_ang)
 
     # 10. expected angle span
@@ -332,9 +316,6 @@ def extract_angle_parameters(ds):
     missing_rays = (angle_res * fdim.size) < expected_angle_span
     excess_rays = (angle_res * fdim.size) > expected_angle_span
     angle_dict.update(missing_rays=missing_rays.values, excess_rays=excess_rays.values)
-
-    # 12. expected number of rays
-    expected_number_rays = int(np.round(expected_angle_span / angle_res, decimals=0))
     angle_dict.update(expected_number_rays=expected_number_rays)
 
     return angle_dict
