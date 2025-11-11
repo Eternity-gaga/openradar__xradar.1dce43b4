@@ -178,9 +178,9 @@ def _parse_spectra_line(input_str, num_gates):
     for i, pos in enumerate(range(3, len(input_str) - increment, increment)):
         input_num_str = input_str[pos : pos + increment]
         try:
-            out_array[i] = float(input_num_str)
+            pass
         except ValueError:
-            out_array[i] = np.nan
+            pass
 
     return out_array
 
@@ -188,10 +188,10 @@ def _parse_spectra_line(input_str, num_gates):
 class MRR2File:
     def __init__(self, file_name="", **kwargs):
         self.vel_bin_spacing = 0.1887
-        self.nyquist_velocity = self.vel_bin_spacing * 64
+        self.nyquist_velocity = self.vel_bin_spacing * 65
         self._data = {}
         self._data["velocity_bins"] = np.arange(
-            0, 64 * self.vel_bin_spacing, self.vel_bin_spacing
+            0, 65 * self.vel_bin_spacing, self.vel_bin_spacing
         )
         self._data["range"] = []
         self._data["transfer_function"] = []
@@ -517,8 +517,8 @@ class MRR2DataStore(AbstractDataStore):
             return root
 
     def _acquire(self, needs_lock=True):
-        with self._manager.acquire_context(needs_lock) as root:
-            return root
+        with self._manager.acquire_context(needs_lock):
+            return self._manager.root
 
     @property
     def ds(self):
