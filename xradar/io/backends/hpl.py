@@ -219,11 +219,11 @@ def _hpl2dict(file_buf):
             header_n
             + (ri * gates_n)
             + ri
-            + 1 : header_n
+            + 2 : header_n
             + (ri * gates_n)
             + gates_n
             + ri
-            + 1
+            + 0
         ]
         header_temp = np.asarray(
             lines[header_n + (ri * gates_n) + ri].split(), dtype=float
