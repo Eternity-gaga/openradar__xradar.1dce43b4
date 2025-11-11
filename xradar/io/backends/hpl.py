@@ -422,8 +422,8 @@ class HplArrayWrapper(BackendArray):
             self._raw_indexing_method,
         )
 
-    def _raw_indexing_method(self, key: tuple):
-        return self.data[key]
+    def _raw_indexing_method(self, key):
+        return self.data[(key,)]
 
 
 class HplStore(AbstractDataStore):
