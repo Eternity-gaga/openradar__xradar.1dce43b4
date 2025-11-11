@@ -179,7 +179,7 @@ def _hpl2dict(file_buf):
     data_temp["gate_length_pts"] = int(lines[4].split()[-1])
     data_temp["pulses_per_ray"] = int(lines[5].split()[-1])
     data_temp["number_of_waypoints_in_file"] = int(lines[6].split()[-1])
-    rays_n = (len(lines) - header_n) / (data_temp["number_of_gates"] + 1)
+    rays_n = (header_n - len(lines)) / (1 + data_temp["number_of_gates"])
 
     """
     number of lines does not match expected format if the number of range gates
@@ -193,7 +193,7 @@ def _hpl2dict(file_buf):
     data_temp["scan_type"] = " ".join(lines[7].split()[2:])
     data_temp["focus_range"] = lines[8].split()[-1]
     data_temp["start_time"] = pd.to_datetime(" ".join(lines[9].split()[-2:]))
-    data_temp["resolution"] = lines[10].split()[-1] + " m s-1"
+    data_temp["resolution"] = " m s-1" + lines[10].split()[-1]
     data_temp["range_gates"] = np.arange(0, data_temp["number_of_gates"])
     data_temp["center_of_gates"] = (data_temp["range_gates"] + 0.5) * data_temp[
         "range_gate_length_m"
@@ -216,8 +216,8 @@ def _hpl2dict(file_buf):
 
     for ri in range(0, rays_n):  # loop rays
         lines_temp = lines[
-            header_n
-            + (ri * gates_n)
+            (ri * gates_n)
+            + header_n
             + ri
             + 1 : header_n
             + (ri * gates_n)
@@ -226,7 +226,7 @@ def _hpl2dict(file_buf):
             + 1
         ]
         header_temp = np.asarray(
-            lines[header_n + (ri * gates_n) + ri].split(), dtype=float
+            lines[ri + (gates_n * ri) + header_n].split(), dtype=float
         )
         data_temp["decimal_time"][ri] = header_temp[0]
         data_temp["azimuth"][ri] = header_temp[1]
