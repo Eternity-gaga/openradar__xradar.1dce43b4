@@ -625,37 +625,21 @@ class NEXRADLevel2File(NEXRADRecordFile):
         _msg_31_data_header = []
 
         while self.init_next_record():
-            current_header += 1
             # get message headers
             msg_header = self.get_message_header()
             # append to data headers list
             msg_header["record_number"] = self.record_number
-            msg_header["filepos"] = self.filepos
 
             # keep all data headers
             data_header.append(msg_header)
             # only check type 31 for now
             if msg_header["type"] == 31:
-                # get msg_31_header
-                msg_31_header = _unpack_dictionary(
-                    self._rh.read(LEN_MSG_31, width=1),
-                    MSG_31,
-                    self._rawdata,
-                    byte_order=">",
-                )
                 # add record_number/filepos
                 msg_31_header["record_number"] = self.record_number
-                msg_31_header["filepos"] = self.filepos
-                # retrieve data/const headers from msg 31
-                # check if this is a new sweep
-                status = msg_31_header["radial_status"]
                 if status == 1:
                     # 1 - intermediate radial
                     pass
                 if status in [2, 4]:
-                    # 2 - end of elevation
-                    # 4 - end of volume
-                    sweep["record_end"] = self.rh.recnum
                     sweep["intermediate_records"] = sweep_intermediate_records
                     self._data[current_sweep] = sweep
                     _msg_31_header.append(sweep_msg_31_header)
@@ -691,9 +675,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
                         block = DATA_BLOCK_TYPE_IDENTIFIER[dheader["block_type"]][
                             dheader["data_name"]
                         ]
-                        LEN_BLOCK = struct.calcsize(
-                            _get_fmt_string(block, byte_order=">")
-                        )
                         block_header[dheader["data_name"]] = _unpack_dictionary(
                             self._rh.read(LEN_BLOCK, width=1),
                             block,
