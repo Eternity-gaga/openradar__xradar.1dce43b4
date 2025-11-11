@@ -105,8 +105,6 @@ def _variable_mapper(dtree, dim0=None):
 
     sweep_info = _sweep_info_mapper(dtree)
     vol_info = _main_info_mapper(dtree)
-    if "fixed_angle" in vol_info:
-        vol_info = vol_info.drop_vars("fixed_angle")
     sweep_datasets = []
     for grp in dtree.groups:
         if "sweep" in grp:
