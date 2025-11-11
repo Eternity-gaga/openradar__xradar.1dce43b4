@@ -590,9 +590,17 @@ sweep_vars_mapping = {
 
 
 def get_longitude_attrs():
+    """Get Longitude CF attributes.
+
+    Returns
+    -------
+    lon_attrs : dict
+        Dictionary with Longitude CF attributes.
+    """
     lon_attrs = {
         "long_name": "longitude",
         "units": "degrees_east",
+        "positive": "east",
         "standard_name": "longitude",
     }
     return lon_attrs
