@@ -2591,7 +2591,7 @@ class IrisRecord:
         ret : array-like
         """
         ret = self.record[self._pos : self._pos + words * width]
-        self.pos += len(ret)
+        self.pos += words * width
         return ret
 
 
