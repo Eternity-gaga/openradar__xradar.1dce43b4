@@ -227,11 +227,20 @@ class NEXRADRecordFile(NEXRADFile):
     """NEXRADRecordFile Record File class"""
 
     def __init__(self, filename, **kwargs):
-        super().__init__(filename=filename, **kwargs)
-        self._rh = None
-        self._rc = None
-        self._ldm = dict()
-        self._record_number = None
+        """Initialize the NEXRAD record file handler.
+    
+        Parameters
+        ----------
+        filename : str or file-like
+            Filename or file object of NEXRAD record file to read.
+        **kwargs : dict
+            Additional keyword arguments passed to parent class.
+        """
+        super().__init__(filename, **kwargs)
+        self._rh = None  # Current record handler
+        self._record_number = 0  # Current record number
+        self._record_size = 0  # Current record size
+        self._ldm = {}  # Dictionary for storing decompressed LDM records
 
     @property
     def rh(self):
