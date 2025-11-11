@@ -609,9 +609,17 @@ def get_latitude_attrs():
 
 
 def get_altitude_attrs():
+    """Get Altitude CF attributes.
+
+    Returns
+    -------
+    alt_attrs : dict
+        Dictionary with Altitude CF attributes.
+    """
     alt_attrs = {
         "long_name": "altitude",
         "units": "meters",
+        "positive": "up",
         "standard_name": "altitude",
     }
     return alt_attrs
