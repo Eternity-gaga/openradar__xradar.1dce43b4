@@ -848,7 +848,7 @@ def get_time_dataarray(time, nrays, date_str):
         Time DataArray.
     """
     if np.isscalar(time):
-        time = np.arange(0, nrays * time - time / 2, time)
+        time = np.arange(0, nrays * time, time)
     time_attrs = {
         "standard_name": "time",
         "units": f"seconds since {date_str}",
