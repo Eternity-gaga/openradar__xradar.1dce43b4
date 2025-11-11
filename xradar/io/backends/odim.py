@@ -841,14 +841,7 @@ class OdimBackendEntrypoint(BackendEntrypoint):
                 ds = ds.swap_dims({"time": dim0})
             ds = ds.sortby(dim0)
         else:
-            if "time" not in ds.dims:
-                ds = ds.swap_dims({dim0: "time"})
             ds = ds.sortby("time")
-
-        # fix second angle
-        if fix_second_angle and first_dim == "auto":
-            dim1 = {"azimuth": "elevation", "elevation": "azimuth"}[dim0]
-            ds = ds.assign_coords({dim1: ds[dim1].pipe(_fix_angle)})
 
         # assign geo-coords
         ds = ds.assign_coords(
