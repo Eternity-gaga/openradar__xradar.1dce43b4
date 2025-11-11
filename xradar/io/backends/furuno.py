@@ -356,9 +356,6 @@ class FurunoFile:
             for i in range(9):
                 if (self.header["record_item"] & 2**i) == 2**i:
                     items[i] = moments[i]
-            # claim available moments
-            rays = self.header["number_sweep_direction_data"]
-            rng = self.header["number_range_direction_data"]
             start = self.header["size_of_header"]
             raw_data = self._fh[start:].view(dtype="uint16").reshape(rays, -1)
             data = raw_data[:, 4:].reshape(rays, len(items), rng)
