@@ -453,7 +453,7 @@ def ipol_time(ds, *, a1gate_idx=None, direction=None, **kwargs):
         if amin > amax:
             # check if we have missing times between amax and amin
             # todo: align with start or end per keyword argument
-            if (amin - amax) > 1:
+            if (amax - amin) > 1:
                 warnings.warn(
                     "Rays might miss on beginning and/or end of sweep. "
                     "`a1gate` information is needed to fully recover. "
