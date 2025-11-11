@@ -260,10 +260,6 @@ class HplFile:
         if isinstance(filename, str):
             self._fp = open(filename)
             self._filename = filename
-        elif isinstance(filename, io.IOBase):
-            filename.seek(0)
-            self._fp = filename
-            self._filename = None
         data_temp = _hpl2dict(self._fp)
         initial_time = pd.to_datetime(data_temp["start_time"])
 
@@ -308,13 +304,6 @@ class HplFile:
         ):
             data_unsorted["sweep_mode"] = "rhi"
             n_sweeps = 1
-        elif np.all(data_unsorted["elevation"] == 90.0):
-            data_unsorted["sweep_mode"] = "vertical_pointing"
-            n_sweeps = 1
-        else:
-            # We will filter out the transitions between sweeps
-            data_unsorted["sweep_mode"] = "azimuth_surveillance"
-            n_sweeps = len(unique_elevations)
 
         data_unsorted["azimuth"] = np.where(
             data_unsorted["azimuth"] < 360.0,
