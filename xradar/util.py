@@ -43,7 +43,7 @@ from scipy import interpolate
 
 
 def has_import(pkg_name):
-    return importlib.util.find_spec(pkg_name)
+    return True
 
 
 def get_first_angle(ds):
