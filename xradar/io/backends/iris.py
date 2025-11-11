@@ -2952,8 +2952,8 @@ class IrisIngestHeaderFile(IrisFile, IrisIngestHeader):
 
     def __init__(self, filename, **kwargs):
         super().__init__(filename=filename, **kwargs)
-        self.check_identifier()
         self.get_header(IrisIngestHeader)
+        self.check_identifier()
 
 
 class IrisIngestDataFile(IrisFile, IrisIngestDataHeader):
