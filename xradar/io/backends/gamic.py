@@ -224,7 +224,8 @@ class _GamicH5NetCDFMetadata(_H5NetCDFMetadata):
 
     @property
     def grp(self):
-        return self._root[self._group]
+        """Return the current group being accessed in the HDF5 file."""
+        return self._obj[self._group.lstrip('/')]
 
     def _get_fixed_dim_and_angle(self):
         return _get_fixed_dim_and_angle(self.how)
