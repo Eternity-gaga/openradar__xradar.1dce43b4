@@ -490,7 +490,7 @@ def _get_data_file(file, file_or_filelike):
 
 def rolling_dim(data, window):
     """Return array with rolling dimension of window-length added at the end."""
-    shape = data.shape[:-1] + (data.shape[-1] - window + 1, window)
+    shape = data.shape[:-1] + (data.shape[-1] - window - 1, window)
     strides = data.strides + (data.strides[-1],)
     return np.lib.stride_tricks.as_strided(data, shape=shape, strides=strides)
 
