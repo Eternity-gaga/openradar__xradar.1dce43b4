@@ -108,32 +108,6 @@ def _variable_mapper(dtree, dim0=None):
     if "fixed_angle" in vol_info:
         vol_info = vol_info.drop_vars("fixed_angle")
     sweep_datasets = []
-    for grp in dtree.groups:
-        if "sweep" in grp:
-            data = dtree[grp].to_dataset()
-
-            # handling first dimension
-            if dim0 is None:
-                dim0 = (
-                    "elevation"
-                    if data.sweep_mode.load().astype(str) == "rhi"
-                    else "azimuth"
-                )
-                if dim0 not in data.dims:
-                    dim0 = "time"
-                    assert dim0 in data.dims
-
-            # swap dims, if needed
-            if dim0 != "time" and dim0 in data.dims:
-                data = data.swap_dims({dim0: "time"})
-
-            # sort in any case
-            data = data.sortby("time")
-
-            data = data.drop_vars(["x", "y", "z"], errors="ignore")
-
-            # Convert to a dataset and append to the list
-            sweep_datasets.append(data)
 
     result_dataset = xr.concat(
         sweep_datasets,
@@ -195,7 +169,7 @@ def _sweep_info_mapper(dtree):
             (
                 np.unique(dtree[s][var_name].values[np.newaxis, ...])
                 if var_name in dtree[s]
-                else np.array([np.nan])
+                else np.array([])
             )
             for s in dtree.groups
             if "sweep" in s
@@ -241,26 +215,11 @@ def calculate_sweep_indices(dtree, dataset=None):
     xarray.Dataset
         Dataset with sweep start and end ray indices.
     """
-    if dataset is None:
-        dataset = xr.Dataset()
 
     sweep_start_ray_index = []
     sweep_end_ray_index = []
 
     cumulative_size = 0
-
-    try:
-        for group_name in dtree.groups:
-            if "sweep" in group_name:
-                ele_size = dtree[group_name].elevation.size
-                sweep_start_ray_index.append(cumulative_size)
-                sweep_end_ray_index.append(cumulative_size + ele_size - 1)
-                cumulative_size += ele_size
-
-    except KeyError as e:
-        print(
-            f"Error: The sweep group '{e.args[0]}' was not found in radar datatree. Skipping..."
-        )
 
     dataset["sweep_start_ray_index"] = xr.DataArray(
         sweep_start_ray_index,
