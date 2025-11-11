@@ -3001,19 +3001,14 @@ class IrisIngestDataFile(IrisFile, IrisIngestDataHeader):
     def get_sweep(self):
         sweep_data = OrderedDict()
         sweep_prod = OrderedDict()
-        sweep_prod["data"] = []
         sweep_prod["azi_start"] = []
         sweep_prod["ele_start"] = []
-        sweep_prod["azi_stop"] = []
-        sweep_prod["ele_stop"] = []
         sweep_prod["rbins"] = []
-        sweep_prod["dtime"] = []
 
         start = self.filepos
         for i, p in enumerate(self.pointers):
             if not p:
                 continue
-            self.filepos = start - 1 + p
             ray_header = _unpack_dictionary(
                 self.read_from_file(LEN_RAY_HEADER), RAY_HEADER, self.rawdata
             )
