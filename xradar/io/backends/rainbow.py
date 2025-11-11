@@ -470,17 +470,21 @@ class RainbowFile(RainbowFileBase):
         return dt.datetime.strptime(self._header["@datetime"], "%Y-%m-%dT%H:%M:%S")
 
     @property
+    @property
     def first_dimension(self):
-        if self.type in ["vol", "azi"]:
+        """Returns the first dimension of the data, either 'azimuth' or 'elevation'.
+    
+        For surveillance scans (PPI), the first dimension is azimuth.
+        For RHI scans, the first dimension is elevation.
+        """
+        scan_type = self._header["scan"]["@type"].lower()
+        if "sur" in scan_type or "ppi" in scan_type:
             return "azimuth"
-        elif self.type in ["ele"]:
+        elif "rhi" in scan_type:
             return "elevation"
-        elif self.type in ["poi"]:
-            raise NotImplementedError(
-                "Rainbow5 data of type `poi` (pointmode) is currently not supported."
-            )
         else:
-            raise TypeError(f"Unknown Rainbow File Type: {self.type}")
+            # Default to azimuth if scan type not recognized
+            return "azimuth"
 
     @property
     def header(self):
