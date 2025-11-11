@@ -1549,13 +1549,6 @@ def open_nexradlevel2_datatree(filename_or_obj, **kwargs):
 
     # todo: only open once! Needs new xarray built in datatree!
     ls_ds: list[xr.Dataset] = []
-    for swp in sweeps:
-        try:
-            dsx = xr.open_dataset(filename_or_obj, group=swp, engine=engine, **kwargs)
-        except IndexError:
-            break
-        else:
-            ls_ds.append(dsx)
     ls_ds.insert(0, xr.Dataset())
     dtree: dict = {
         "/": _assign_root(ls_ds),
