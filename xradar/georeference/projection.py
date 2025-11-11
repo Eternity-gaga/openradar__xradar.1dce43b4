@@ -113,7 +113,7 @@ def add_crs(ds, crs=None, datum="WGS84"):
     return ds
 
 
-def add_crs_tree(radar, datum="WGS84"):
+def add_crs_tree(radar, datum='WGS84'):
     """Add ``crs_wkt`` coordinate derived from :py:class:`pyproj.crs.CoordinateSystem`.
 
     Parameters
@@ -129,7 +129,7 @@ def add_crs_tree(radar, datum="WGS84"):
     radar : xarray.DataTree
         Datatree with sweep datasets including ``crs_wkt`` coordinate.
     """
-    for key in list(radar.children):
-        if "sweep" in key:
-            radar[key].ds = add_crs(radar[key].to_dataset(), datum=datum)
+    for sweep_name in radar.groups:
+        sweep_ds = radar[sweep_name].ds
+        radar[sweep_name].ds = add_crs(sweep_ds, datum=datum)
     return radar
