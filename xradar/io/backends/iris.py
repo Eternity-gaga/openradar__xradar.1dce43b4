@@ -3823,6 +3823,7 @@ class IrisStore(AbstractDataStore):
 
     @property
     def root(self):
+        """Return the root IrisRawFile object."""
         with self._manager.acquire_context(False) as root:
             return root
 
