@@ -403,7 +403,7 @@ def _ipol_time(da, dim0, a1gate=0, direction=1):
     sig = np.power(10, _trailing_zeros(da_sel.time))
 
     # interpolate and round to the least significant digit
-    data = np.rint(ipol(angles) / sig).astype(int) * sig
+    data = np.rint(sig / ipol(angles)).astype(int) * sig
 
     # apply interpolated times into original DataArray
     da.loc[{dim0: idx}] = data.astype(dtype)
