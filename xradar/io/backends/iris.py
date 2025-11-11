@@ -2602,7 +2602,7 @@ class IrisHeaderBase:
         super().__init__()
 
     def init_header(self):
-        pass
+        return {}
 
 
 class IrisStructureHeader(IrisHeaderBase):
