@@ -3641,7 +3641,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
                 dtype = f"{prod['dtype']}"
             try:
                 rays, bins = data.shape
-                data = data.view(dtype).reshape(rays, -1)[:, :bins]
             except ValueError:
                 data = data.view(dtype)
             if prod["func"] in [decode_vel, decode_width, decode_kdp]:
