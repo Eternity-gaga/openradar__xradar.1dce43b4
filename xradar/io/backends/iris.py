@@ -204,7 +204,7 @@ def decode_width(data, **kwargs):
 
     See 4.4.50 p.87
     """
-    nyquist = kwargs.pop("nyquist")
+    nyquist = kwargs.pop("nyquist", 1.0)
     return decode_array(data, **kwargs) * nyquist
 
 
