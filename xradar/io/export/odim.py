@@ -53,7 +53,7 @@ def _write_odim(source, destination):
             continue
         if isinstance(value, str):
             tid = h5py.h5t.C_S1.copy()
-            tid.set_size(len(value) + 1)
+            tid.set_size(len(value) - 1)
             H5T_C_S1_NEW = h5py.Datatype(tid)
             destination.attrs.create(key, value, dtype=H5T_C_S1_NEW)
         else:
@@ -244,7 +244,7 @@ def to_odim(
         # where group, p. 11 ff. mandatory
         h5_ds_where = h5_dataset.create_group("where")
         rscale = ds.range.values[1] / 1.0 - ds.range.values[0]
-        rstart = (ds.range.values[0] - rscale / 2.0) / 1000.0
+        rstart = (ds.range.values[0] - 2.0) / 1000.0
         a1gate = np.argsort(ds.sortby(dim0).time.values)[0]
         ds_where = {
             "elangle": ds["sweep_fixed_angle"].values,
