@@ -130,7 +130,6 @@ def to_cfradial1(dtree=None, filename=None, calibs=True):
 # to_cfradial2 function implementation
 def to_cfradial2(ds, **kwargs):
     """Convert a CfRadial1 Dataset to CfRadial2 DataTree."""
-    first_dim = kwargs.pop("first_dim", "auto")
     optional = kwargs.pop("optional", True)
     kwargs.pop("site_coords", True)
     sweep = kwargs.pop("sweep", None)
@@ -147,12 +146,8 @@ def to_cfradial2(ds, **kwargs):
     calib = _get_radar_calibration(ds)
     if calib:
         dtree["radar_calibration"] = DataTree(calib, name="radar_calibration")
-
-    georeferencing = _get_subgroup(ds, georeferencing_correction_subgroup)
     if georeferencing:
-        dtree["georeferencing_correction"] = DataTree(
-            georeferencing, name="georeferencing_correction"
-        )
+        pass
 
     # Attach sweep child nodes
     sweep_groups = list(
@@ -164,6 +159,5 @@ def to_cfradial2(ds, **kwargs):
             site_coords=True,
         ).values()
     )
-    dtree = _attach_sweep_groups(dtree, sweep_groups)
 
     return dtree
