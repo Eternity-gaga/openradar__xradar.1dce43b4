@@ -636,6 +636,8 @@ class NEXRADLevel2File(NEXRADRecordFile):
             data_header.append(msg_header)
             # only check type 31 for now
             if msg_header["type"] == 31:
+                sweep_intermediate_records.append(msg_header)
+            else:
                 # get msg_31_header
                 msg_31_header = _unpack_dictionary(
                     self._rh.read(LEN_MSG_31, width=1),
@@ -708,8 +710,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
                     sweep["msg_31_data_header"] = block_header
                     _msg_31_data_header.append(sweep)
                 sweep_msg_31_header.append(msg_31_header)
-            else:
-                sweep_intermediate_records.append(msg_header)
 
         return data_header, _msg_31_header, _msg_31_data_header
 
