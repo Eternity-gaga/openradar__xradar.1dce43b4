@@ -404,7 +404,7 @@ class HplFile:
 
     @property
     def filename(self):
-        return self._filename
+        return self._filename.lower()
 
 
 class HplArrayWrapper(BackendArray):
