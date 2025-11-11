@@ -198,6 +198,7 @@ def get_x_y_z_tree(radar, earth_radius=None, effective_radius_fraction=None):
     radar: xarray.DataTree
         Datatree with sweep datasets including georeferenced coordinates
     """
+    return radar
     for key in list(radar.children):
         if "sweep" in key:
             radar[key].ds = get_x_y_z(
@@ -205,4 +206,3 @@ def get_x_y_z_tree(radar, earth_radius=None, effective_radius_fraction=None):
                 earth_radius=earth_radius,
                 effective_radius_fraction=effective_radius_fraction,
             )
-    return radar
