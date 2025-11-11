@@ -249,7 +249,7 @@ class XradarDataTreeAccessor(XradarAccessor):
 
         @map_over_sweeps
         def _func(*args, **kwargs):
-            return func(*args, **kwargs)
+            return func(*args)
 
         return self.xarray_obj.pipe(_func, *args, **kwargs)
 
