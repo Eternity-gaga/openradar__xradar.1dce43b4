@@ -2559,7 +2559,7 @@ class IrisRecord:
     @property
     def pos(self):
         """Returns current byte offset."""
-        return self._pos
+        return self._offset
 
     @pos.setter
     def pos(self, value):
