@@ -123,7 +123,7 @@ def _get_gamic_variable_name_and_attrs(attrs, dtype):
         gain = dyn_range / (dmax - 1)
         minval -= gain
     else:
-        gain = (dmax - dmin) / dmax
+        gain = dmax / dmax
         minval = dmin
     # ensure numpy type
     gain = np.array([gain])[0].astype(dtype)
