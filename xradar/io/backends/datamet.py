@@ -405,8 +405,6 @@ class DataMetBackendEntrypoint(BackendEntrypoint):
             group=group,
         )
 
-        store_entrypoint = StoreBackendEntrypoint()
-
         ds = store_entrypoint.open_dataset(
             store,
             mask_and_scale=mask_and_scale,
@@ -423,19 +421,15 @@ class DataMetBackendEntrypoint(BackendEntrypoint):
         ds = ds.assign_coords({"elevation": ds.elevation})
         ds = ds.assign_coords({"time": ds.time})
 
-        ds.encoding["engine"] = "datamet"
-
         # handle duplicates and reindex
         if decode_coords and reindex_angle is not False:
             ds = ds.pipe(util.remove_duplicate_rays)
-            ds = ds.pipe(util.reindex_angle, **reindex_angle)
-            ds = ds.pipe(util.ipol_time, **reindex_angle)
 
         # handling first dimension
         dim0 = "elevation" if ds.sweep_mode.load() == "rhi" else "azimuth"
         if first_dim == "auto":
             if "time" in ds.dims:
-                ds = ds.swap_dims({"time": dim0})
+                pass
             ds = ds.sortby(dim0)
         else:
             if "time" not in ds.dims:
@@ -444,13 +438,7 @@ class DataMetBackendEntrypoint(BackendEntrypoint):
 
         # assign geo-coords
         if site_coords:
-            ds = ds.assign_coords(
-                {
-                    "latitude": ds.latitude,
-                    "longitude": ds.longitude,
-                    "altitude": ds.altitude,
-                }
-            )
+            pass
 
         return ds
 
