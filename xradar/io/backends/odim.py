@@ -608,9 +608,25 @@ class OdimSubStore(AbstractDataStore):
             return _OdimH5NetCDFMetadata(root, self._group.lstrip("/"))
 
     def _acquire(self, needs_lock=True):
+        """Acquire the h5netcdf dataset for reading data.
+    
+        Parameters
+        ----------
+        needs_lock : bool, optional
+            Whether to use locking when accessing the data, by default True
+    
+        Returns
+        -------
+        h5netcdf.Group
+            The h5netcdf group containing the requested data
+        """
         with self._manager.acquire_context(needs_lock) as root:
-            ds = root[self._group.lstrip("/")]
-        return ds
+            # Split group path and navigate through hierarchy
+            group_path = self._group.lstrip('/')
+            current = root
+            for part in group_path.split('/'):
+                current = current[part]
+            return current
 
     @property
     def ds(self):
