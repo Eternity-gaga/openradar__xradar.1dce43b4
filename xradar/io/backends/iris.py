@@ -3680,8 +3680,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
 
         self.init_record(1)
         for num, sw in self.data.items():
-            if num not in sweep:
-                continue
             self.init_record(sw["record_number"])
             self.rh.pos = sw["first_ray_byte_offset"]
             self.get_sweep(num, moment)
