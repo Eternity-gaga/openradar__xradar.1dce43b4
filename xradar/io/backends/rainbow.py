@@ -799,74 +799,83 @@ class RainbowBackendEntrypoint(BackendEntrypoint):
     description = "Open Rainbow5 files in Xarray"
     url = "https://xradar.rtfd.io/latest/io.html#rainbow-data-i-o"
 
-    def open_dataset(
-        self,
-        filename_or_obj,
-        *,
-        mask_and_scale=True,
-        decode_times=True,
-        concat_characters=True,
-        decode_coords=True,
-        drop_variables=None,
-        use_cftime=None,
-        decode_timedelta=None,
-        group=None,
-        reindex_angle=False,
-        first_dim="auto",
-        site_coords=True,
-    ):
-        store = RainbowStore.open(
-            filename_or_obj,
-            group=group,
-            loaddata=False,
-        )
+    def open_dataset(self, filename_or_obj, *, mask_and_scale=True,
+        decode_times=True, concat_characters=True, decode_coords=True,
+        drop_variables=None, use_cftime=None, decode_timedelta=None, group=None,
+        reindex_angle=False, first_dim='auto', site_coords=True):
+        """Open and decode a Rainbow5 dataset from a file or file-like object.
 
-        store_entrypoint = StoreBackendEntrypoint()
+        Parameters
+        ----------
+        filename_or_obj : str, Path, file-like or DataStore
+            Strings and Path objects are interpreted as a path to a local or remote
+            radar file
+        mask_and_scale : bool, optional
+            If True, replace array values equal to `_FillValue` with NA and scale
+            values according to the formula `original_values * scale_factor +
+            add_offset`, if `_FillValue`, `scale_factor` and `add_offset` attributes
+            are present. Default is True.
+        decode_times : bool, optional
+            If True, decode times encoded in the standard NetCDF datetime format
+            into datetime objects. Otherwise, leave them encoded as numbers.
+            Default is True.
+        concat_characters : bool, optional
+            If True, concatenate along the last dimension of character arrays to
+            form string arrays. Dimensions will only be concatenated over (and
+            removed) if they have no corresponding variable and if they are only
+            used as the last dimension of character arrays.
+        decode_coords : bool, optional
+            If True, decode the 'coordinates' attribute to identify coordinates in
+            the resulting dataset. Default is True.
+        drop_variables : str or iterable, optional
+            A variable or list of variables to exclude from being parsed from the
+            dataset. This may be useful to drop variables with problems or
+            inconsistent values.
+        use_cftime : bool, optional
+            Only relevant if encoded dates come from a standard calendar but
+            use non-standard units. If True, use cftime to decode the times.
+        decode_timedelta : bool, optional
+            If True, decode variables and coordinates with time units in
+            {'days', 'hours', 'minutes', 'seconds', 'milliseconds', 'microseconds'}
+            into timedelta objects. If False, leave them encoded as numbers.
+            If None (default), assume the same value of decode_time.
+        group : str, optional
+            Path to a sweep group in the file. If None, first sweep is used.
+        reindex_angle : bool or dict, optional
+            If True, reindex angles to regular steps. If dict, passes kwargs to
+            reindex_angle. Default is False.
+        first_dim : str, optional
+            Can be 'time' or 'auto' first dimension. If 'auto', first dimension
+            will be either 'azimuth' or 'elevation' depending on type of sweep.
+            Default is 'auto'.
+        site_coords : bool, optional
+            If True, include radar site coordinates in dataset. Default is True.
 
-        ds = store_entrypoint.open_dataset(
-            store,
-            mask_and_scale=mask_and_scale,
-            decode_times=decode_times,
-            concat_characters=concat_characters,
-            decode_coords=decode_coords,
-            drop_variables=drop_variables,
-            use_cftime=use_cftime,
-            decode_timedelta=decode_timedelta,
-        )
+        Returns
+        -------
+        xarray.Dataset
+            The newly created Rainbow5 dataset.
+        """
+        if group is None:
+            group = "sweep_0"
 
-        # reassign azimuth/elevation/time coordinates
-        ds = ds.assign_coords({"azimuth": ds.azimuth})
-        ds = ds.assign_coords({"elevation": ds.elevation})
-        ds = ds.assign_coords({"time": ds.time})
+        store = RainbowStore.open(filename_or_obj, group=group)
+        ds = xr.Dataset(store.get_variables(), attrs=store.get_attrs())
 
-        ds.encoding["engine"] = "rainbow"
+        if not site_coords:
+            ds = ds.drop_vars(["latitude", "longitude", "altitude"], errors="ignore")
 
-        # handle duplicates and reindex
-        if decode_coords and reindex_angle is not False:
-            ds = ds.pipe(util.remove_duplicate_rays)
-            ds = ds.pipe(util.reindex_angle, **reindex_angle)
-            ds = ds.pipe(util.ipol_time, **reindex_angle)
+        if first_dim == "time":
+            ds = ds.swap_dims({ds.first_dim: "time"})
 
-        # handling first dimension
-        dim0 = "elevation" if ds.sweep_mode.load() == "rhi" else "azimuth"
-        if first_dim == "auto":
-            if "time" in ds.dims:
-                ds = ds.swap_dims({"time": dim0})
-            ds = ds.sortby(dim0)
-        else:
-            if "time" not in ds.dims:
-                ds = ds.swap_dims({dim0: "time"})
-            ds = ds.sortby("time")
-
-        # assign geo-coords
-        if site_coords:
-            ds = ds.assign_coords(
-                {
-                    "latitude": ds.latitude,
-                    "longitude": ds.longitude,
-                    "altitude": ds.altitude,
-                }
-            )
+        if mask_and_scale:
+            for var in ds.variables:
+                if "_FillValue" in ds[var].attrs:
+                    ds[var].encoding["_FillValue"] = ds[var].attrs["_FillValue"]
+                if "scale_factor" in ds[var].attrs:
+                    ds[var].encoding["scale_factor"] = ds[var].attrs["scale_factor"]
+                if "add_offset" in ds[var].attrs:
+                    ds[var].encoding["add_offset"] = ds[var].attrs["add_offset"]
 
         return ds
 
