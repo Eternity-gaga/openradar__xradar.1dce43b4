@@ -489,8 +489,6 @@ class H5NetCDFArrayWrapper(BackendArray):
     def __init__(self, variable_name, datastore):
         self.datastore = datastore
         self.variable_name = variable_name
-
-        array = self.get_array()
         self.shape = array.shape
 
         dtype = array.dtype
@@ -499,7 +497,6 @@ class H5NetCDFArrayWrapper(BackendArray):
             # represent variable length strings; it also prevents automatic
             # string concatenation via conventions.decode_cf_variable
             dtype = np.dtype("O")
-        self.dtype = dtype
 
     def __setitem__(self, key, value):
         with self.datastore.lock:
