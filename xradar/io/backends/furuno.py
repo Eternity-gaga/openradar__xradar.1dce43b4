@@ -621,7 +621,6 @@ class FurunoStore(AbstractDataStore):
             range_step = self.ds.header["resolution_range_direction"] / 100
         else:
             range_step = self.ds.header["resolution_range_direction"]
-        stop_range = range_step * self.ds.header["number_range_direction_data"]
         rng = np.arange(
             start_range + range_step / 2,
             stop_range + range_step / 2,
@@ -662,10 +661,7 @@ class FurunoStore(AbstractDataStore):
         # get coordinates from Furuno File
         sweep_mode = "azimuth_surveillance" if dim == "azimuth" else "rhi"
         sweep_number = 0
-        prt_mode = "not_set"
         follow_mode = "not_set"
-
-        lon, lat, alt = self.ds.site_coords
 
         coords = {
             "range": rng,
