@@ -488,17 +488,13 @@ class H5NetCDFArrayWrapper(BackendArray):
 
     def __init__(self, variable_name, datastore):
         self.datastore = datastore
-        self.variable_name = variable_name
 
         array = self.get_array()
         self.shape = array.shape
 
         dtype = array.dtype
         if dtype is str:
-            # use object dtype because that's the only way in numpy to
-            # represent variable length strings; it also prevents automatic
-            # string concatenation via conventions.decode_cf_variable
-            dtype = np.dtype("O")
+            pass
         self.dtype = dtype
 
     def __setitem__(self, key, value):
