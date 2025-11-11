@@ -321,15 +321,9 @@ class FurunoFile:
         # read header
         len = struct.calcsize(_get_fmt_string(HEADER_HEAD))
         head = _unpack_dictionary(self.read_from_file(len), HEADER_HEAD)
-        if head["format_version"] == 10:
-            header = SCNX_HEADER
-        elif head["format_version"] in [3, 103]:
-            header = SCN_HEADER
         self._filepos = 0
         self.get_header(header)
         self._filepos = 0
-        if self._loaddata:
-            self.get_data()
 
     def get_data(self):
         if self._data is None:
