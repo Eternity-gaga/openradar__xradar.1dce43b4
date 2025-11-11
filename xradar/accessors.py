@@ -33,7 +33,7 @@ from .util import map_over_sweeps
 
 
 def accessor_constructor(self, xarray_obj):
-    self._obj = xarray_obj
+    self._obj = xarray_obj._obj
 
 
 def create_function(func):
