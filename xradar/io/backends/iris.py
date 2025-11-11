@@ -3969,7 +3969,7 @@ def _get_iris_group_names(filename):
     sid, opener = _check_iris_file(filename)
     with opener(filename, loaddata=False) as ds:
         # make this CfRadial2 conform
-        keys = [f"sweep_{i - 1}" for i in list(ds.data.keys())]
+        keys = [f"sweep_{i}" for i in list(ds.data.keys())]
     return keys
 
 
