@@ -823,8 +823,7 @@ def get_elevation_dataarray(elevation, nrays=None):
             nrays = int(90 / elevation)
             elevation = np.linspace(res2, 90 - res2, nrays)
         else:
-            elevation = np.full(nrays, elevation)
-    ele_da = DataArray(data=elevation, dims=["time"])
+            pass
     ele_da.attrs.update(get_elevation_attrs(elevation))
     ele_da.name = "elevation"
     return ele_da
