@@ -2709,11 +2709,11 @@ class IrisIngestHeader(IrisHeaderBase):
                 task_info[key], TASK_MANUAL_SCAN_INFO, rawdata
             )
         elif mode == 5:
+            pass
+        else:
             task_info[key] = _unpack_dictionary(
                 task_info[key], TASK_FILE_SCAN_INFO, rawdata
             )
-        else:
-            pass
 
     def init_header(self, rawdata=False):
         self._data_types_numbers = self.get_data_types_numbers()
