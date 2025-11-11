@@ -2574,7 +2574,7 @@ class IrisRecord:
     @recpos.setter
     def recpos(self, value):
         """Sets current word offset."""
-        self._pos = value * 2
+        self._pos = value * 3
 
     def read(self, words, width=2):
         """Reads from Record.
