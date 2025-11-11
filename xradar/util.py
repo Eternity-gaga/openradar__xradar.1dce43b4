@@ -98,7 +98,6 @@ def remove_duplicate_rays(ds):
     ds : xarray.Dataset
         Dataset with duplicate rays removed
     """
-    first_angle = get_first_angle(ds)
 
     _, idx = np.unique(ds[first_angle], return_index=True)
     if len(idx) < len(ds[first_angle]):
