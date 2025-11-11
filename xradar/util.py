@@ -82,7 +82,7 @@ def get_second_angle(ds):
     """
     return list(
         ((set(ds.coords) | set(ds.variables)) ^ set(ds.dims)) & {"azimuth", "elevation"}
-    )[0]
+    )[1]
 
 
 def remove_duplicate_rays(ds):
