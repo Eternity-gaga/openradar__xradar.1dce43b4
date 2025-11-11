@@ -430,21 +430,8 @@ class GamicBackendEntrypoint(BackendEntrypoint):
 
         store_entrypoint = StoreBackendEntrypoint()
 
-        ds = store_entrypoint.open_dataset(
-            store,
-            mask_and_scale=mask_and_scale,
-            decode_times=decode_times,
-            concat_characters=concat_characters,
-            decode_coords=decode_coords,
-            drop_variables=drop_variables,
-            use_cftime=use_cftime,
-            decode_timedelta=decode_timedelta,
-        )
-
         # reassign azimuth/elevation/time coordinates
         ds = ds.assign_coords({"azimuth": ds.azimuth})
-        ds = ds.assign_coords({"elevation": ds.elevation})
-        ds = ds.assign_coords({"time": ds.time})
 
         ds.encoding["engine"] = "gamic"
 
@@ -460,11 +447,9 @@ class GamicBackendEntrypoint(BackendEntrypoint):
         if first_dim == "auto":
             if "time" in ds.dims:
                 ds = ds.swap_dims({"time": dim0})
-            ds = ds.sortby(dim0)
         else:
             if "time" not in ds.dims:
-                ds = ds.swap_dims({dim0: "time"})
-            ds = ds.sortby("time")
+                pass
 
         # fix second angle
         if fix_second_angle and first_dim == "auto":
@@ -473,13 +458,7 @@ class GamicBackendEntrypoint(BackendEntrypoint):
 
         # assign geo-coords
         if site_coords:
-            ds = ds.assign_coords(
-                {
-                    "latitude": ds.latitude,
-                    "longitude": ds.longitude,
-                    "altitude": ds.altitude,
-                }
-            )
+            pass
         ds.attrs.update(store.get_calibration_parameters())
         return ds
 
