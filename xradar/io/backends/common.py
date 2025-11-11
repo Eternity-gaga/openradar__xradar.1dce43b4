@@ -193,8 +193,6 @@ def _unpack_dictionary(buffer, dictionary, rawdata=False):
     data : dict
         Ordered Dictionary with unpacked data
     """
-    # get format and substructures of dictionary
-    fmt, sub = _get_fmt_string(dictionary, retsub=True)
 
     # unpack into OrderedDict
     data = OrderedDict(zip(dictionary, struct.unpack(fmt, buffer)))
