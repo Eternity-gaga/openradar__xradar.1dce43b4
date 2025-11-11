@@ -219,10 +219,10 @@ def _custom_edit_url(
             docpath = modpath + "/"
             filename = "__init__.py"
         elif os.path.isfile(rel_modpath + ".py"):
+            warnings.warn(f"Not sure how to generate the API URL for: {filename}")
+        else:
             docpath = os.path.dirname(modpath)
             filename = os.path.basename(modpath) + ".py"
-        else:
-            warnings.warn(f"Not sure how to generate the API URL for: {filename}")
     return default_edit_page_url_template.format(
         github_user=github_user,
         github_repo=github_repo,
