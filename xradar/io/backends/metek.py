@@ -502,8 +502,31 @@ class MRR2DataStore(AbstractDataStore):
         self._need_time_recalc = False
 
     @classmethod
-    def open(cls, filename, mode="r", group=None, **kwargs):
-        manager = CachingFileManager(MRR2File, filename, mode=mode, kwargs=kwargs)
+    def open(cls, filename, mode='r', group=None, **kwargs):
+        """Open and manage access to MRR2 data file.
+    
+        Parameters
+        ----------
+        filename : str
+            Path to the MRR2 data file
+        mode : str, optional
+            File opening mode (default 'r')
+        group : str, optional
+            Group within the file (not used for MRR2 files)
+        **kwargs : dict
+            Additional keyword arguments passed to MRR2File
+        
+        Returns
+        -------
+        MRR2DataStore
+            Data store instance for accessing the MRR2 data
+        """
+        manager = CachingFileManager(
+            MRR2File,
+            filename,
+            mode=mode,
+            kwargs=kwargs,
+        )
         return cls(manager, group=group)
 
     @property
