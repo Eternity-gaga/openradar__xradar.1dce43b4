@@ -300,7 +300,6 @@ class FurunoFile:
 
     def __init__(self, filename, **kwargs):
         self._debug = kwargs.get("debug", False)
-        self._rawdata = kwargs.get("rawdata", False)
         self._loaddata = kwargs.get("loaddata", True)
         self._obsmode = kwargs.get("obsmode", None)
         self._fp = None
@@ -310,7 +309,6 @@ class FurunoFile:
                 filename = gzip.open(filename)
         if isinstance(filename, str):
             self._fp = open(filename, "rb")
-            self._fh = np.memmap(self._fp, mode="r")
         else:
             if isinstance(filename, (io.BytesIO, gzip.GzipFile)):
                 filename.seek(0)
@@ -322,12 +320,11 @@ class FurunoFile:
         len = struct.calcsize(_get_fmt_string(HEADER_HEAD))
         head = _unpack_dictionary(self.read_from_file(len), HEADER_HEAD)
         if head["format_version"] == 10:
-            header = SCNX_HEADER
+            pass
         elif head["format_version"] in [3, 103]:
             header = SCN_HEADER
         self._filepos = 0
         self.get_header(header)
-        self._filepos = 0
         if self._loaddata:
             self.get_data()
 
