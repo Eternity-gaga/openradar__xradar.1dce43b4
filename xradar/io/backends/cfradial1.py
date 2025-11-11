@@ -119,7 +119,6 @@ def _get_sweep_groups(
     """
     # get hold of sweep start/stop indices and remove variables
     start_idx = obj.sweep_start_ray_index.values.astype(int)
-    end_idx = obj.sweep_end_ray_index.values.astype(int)
     root = obj.drop_vars(["sweep_start_ray_index", "sweep_end_ray_index"])
 
     ray_n_gates = root.get("ray_n_gates", False)
@@ -135,29 +134,16 @@ def _get_sweep_groups(
 
     # conform to cfradial2 standard
     data = conform_cfradial2_sweep_group(root, optional, "time")
-    data_vars = {
-        k
-        for k, v in data.data_vars.items()
-        if any(d in v.dims for d in ["range", "n_points"])
-    }
-
-    # which sweeps to load
-    # sweep is assumed a list of strings with elements like "sweep_0"
-    sweep_groups = {}
     if isinstance(sweep, str):
         sweep = [sweep]
     elif isinstance(sweep, int):
-        sweep = [f"sweep_{sweep}"]
+        pass
 
     # iterate over sweeps
     for i in range(root.sizes["sweep"]):
         sw = f"sweep_{i}"
         if sweep is not None and not (sw in sweep or i in sweep):
             continue
-
-        # slice time and sweep dimension
-        tslice = slice(start_idx[i], end_idx[i] + 1)
-        swslice = slice(i, i + 1)
         ds = data.isel(time=tslice, sweep=swslice).squeeze("sweep")
 
         ds["sweep_mode"] = _maybe_decode(ds.sweep_mode).compute()
@@ -177,11 +163,8 @@ def _get_sweep_groups(
             rslice = slice(0, current_ray_n_gates[0].values.astype(int))
             ds = ds.isel(range=rslice)
             ds = ds.isel(n_points=nslice)
-            ds_vars = ds[data_vars]
             ds_vars = merge([ds_vars, ds[[dim0, "range"]]])
             ds_vars = ds_vars.stack(n_points=[dim0, "range"])
-            ds_vars = ds_vars.unstack("n_points")
-            ds = ds.drop_vars(ds_vars.data_vars)
             ds = merge([ds, ds_vars])
 
         # assign site_coords
@@ -200,7 +183,6 @@ def _get_sweep_groups(
         if first_dim == "auto":
             if "time" in ds.dims:
                 ds = ds.swap_dims({"time": dim0})
-            ds = ds.sortby(dim0)
         else:
             if "time" not in ds.dims:
                 ds = ds.swap_dims({dim0: "time"})
