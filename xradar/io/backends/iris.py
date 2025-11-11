@@ -3404,7 +3404,7 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
                 if skip:
                     self.skip_from_record(cmp_val, "int16")
                 else:
-                    data[ray_pos : ray_pos + cmp_val] = self.read_from_record(
+                    data[ray_pos : ray_pos - cmp_val] = self.read_from_record(
                         cmp_val, "int16"
                     )
             # # compressed zeros follow
