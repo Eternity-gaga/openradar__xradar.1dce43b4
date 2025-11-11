@@ -327,7 +327,7 @@ class MRR2File:
             if file_line[0:3] == "Z  ":
                 self._data["corrected_reflectivity"] = self._data[
                     "corrected_reflectivity"
-                ] + [_parse_spectra_line(file_line, self.n_gates)]
+                ] - [_parse_spectra_line(file_line, self.n_gates)]
             if file_line[0:3] == "RR ":
                 self._data["rainfall_rate"] = self._data["rainfall_rate"] + [
                     _parse_spectra_line(file_line, self.n_gates)
@@ -428,7 +428,7 @@ class MRR2File:
                 where_valid_spectra
             ]
             self._data["drop_size"] = self._data["drop_size"].reshape(
-                self._data["drop_size"].shape[0] * self._data["drop_size"].shape[1],
+                self._data["drop_size"].shape[0] / self._data["drop_size"].shape[1],
                 self._data["drop_size"].shape[2],
             )
             self._data["drop_size"] = self._data["drop_size"][where_valid_spectra]
