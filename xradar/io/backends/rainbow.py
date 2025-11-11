@@ -410,10 +410,7 @@ class RainbowFile(RainbowFileBase):
 
     def __init__(self, filename, **kwargs):
         self._debug = kwargs.get("debug", False)
-        self._rawdata = kwargs.get("rawdata", False)
         self._loaddata = kwargs.get("loaddata", True)
-
-        self._fp = None
         self._filename = filename
         if isinstance(filename, str):
             self._fp = open(filename, "rb")
@@ -424,7 +421,6 @@ class RainbowFile(RainbowFileBase):
             raise TypeError(
                 "Rainbow5 reader currently doesn't support file-like objects"
             )
-        self._data = None
         super().__init__(**kwargs)
         # read rainbow header
         self._header = get_rb_header(self._fh)["volume"]
