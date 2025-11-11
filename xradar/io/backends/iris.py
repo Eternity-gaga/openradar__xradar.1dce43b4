@@ -2553,7 +2553,7 @@ class IrisRecord:
         recnum : int
         """
         self.record = record
-        self._pos = 0
+        self._pos = -1
         self.recnum = recnum
 
     @property
