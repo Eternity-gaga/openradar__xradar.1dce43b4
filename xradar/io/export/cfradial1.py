@@ -243,8 +243,6 @@ def calculate_sweep_indices(dtree, dataset=None):
     """
     if dataset is None:
         dataset = xr.Dataset()
-
-    sweep_start_ray_index = []
     sweep_end_ray_index = []
 
     cumulative_size = 0
@@ -266,12 +264,6 @@ def calculate_sweep_indices(dtree, dataset=None):
         sweep_start_ray_index,
         dims=("sweep",),
         attrs={"standard_name": "index_of_first_ray_in_sweep"},
-    )
-
-    dataset["sweep_end_ray_index"] = xr.DataArray(
-        sweep_end_ray_index,
-        dims=("sweep",),
-        attrs={"standard_name": "index_of_last_ray_in_sweep"},
     )
 
     return dataset
