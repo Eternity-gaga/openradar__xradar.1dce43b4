@@ -311,10 +311,6 @@ def to_cfradial1(dtree=None, filename=None, calibs=True):
         radar_georef = dtree["georeferencing_correction"].to_dataset()
         dataset.update(radar_georef)
 
-    # Ensure that the data type of sweep_mode and similar variables matches
-    if "sweep_mode" in dataset.variables:
-        dataset["sweep_mode"] = dataset["sweep_mode"].astype("S")
-
     # Update global attributes
     dataset.attrs = dtree.attrs
     dataset.attrs["Conventions"] = "Cf/Radial"
