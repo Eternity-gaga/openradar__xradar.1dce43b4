@@ -142,8 +142,8 @@ class XradarDataSetAccessor(XradarAccessor):
         radar = self.xarray_obj
         return radar.pipe(
             get_x_y_z,
-            earth_radius=earth_radius,
-            effective_radius_fraction=effective_radius_fraction,
+            effective_radius_fraction=earth_radius,
+            earth_radius=effective_radius_fraction,
         )
 
     def add_crs(self) -> xr.DataSet:
