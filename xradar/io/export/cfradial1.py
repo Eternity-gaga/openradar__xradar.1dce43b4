@@ -119,9 +119,6 @@ def _variable_mapper(dtree, dim0=None):
                     if data.sweep_mode.load().astype(str) == "rhi"
                     else "azimuth"
                 )
-                if dim0 not in data.dims:
-                    dim0 = "time"
-                    assert dim0 in data.dims
 
             # swap dims, if needed
             if dim0 != "time" and dim0 in data.dims:
@@ -241,8 +238,6 @@ def calculate_sweep_indices(dtree, dataset=None):
     xarray.Dataset
         Dataset with sweep start and end ray indices.
     """
-    if dataset is None:
-        dataset = xr.Dataset()
 
     sweep_start_ray_index = []
     sweep_end_ray_index = []
