@@ -546,27 +546,59 @@ class NEXRADLevel2File(NEXRADRecordFile):
         return meta_headers
 
     def get_msg_5_data(self):
-        """Get MSG5 data."""
-        self.init_record(132)
-        self.rh.pos += LEN_MSG_HEADER + 12
-        # unpack msg header
-        msg_5 = _unpack_dictionary(
+        """Get MSG5 data (Volume Coverage Pattern information).
+    
+        Returns
+        -------
+        dict
+            Dictionary containing:
+            - 'message_header': MSG5 header information
+            - 'pattern_type': VCP pattern type
+            - 'pattern_number': VCP number
+            - 'number_elevation_cuts': Number of elevation cuts in VCP
+            - 'clutter_map_group_number': Clutter map group number
+            - 'doppler_velocity_resolution': Doppler velocity resolution
+            - 'pulse_width': Pulse width
+            - 'elevation_data': List of elevation cut data dictionaries
+        """
+        if not self.meta_header['msg_5']:
+            return None
+        
+        # Get the first (and typically only) MSG5 record
+        msg5_record = self.meta_header['msg_5'][0]
+        self.init_record_by_filepos(msg5_record['record_number'], msg5_record['filepos'])
+    
+        # Read and unpack MSG5 header
+        msg5_header = _unpack_dictionary(
             self._rh.read(LEN_MSG_5, width=1),
             MSG_5,
             self._rawdata,
-            byte_order=">",
+            byte_order=">"
         )
-        msg_5["elevation_data"] = []
-        # unpack elevation cuts
-        for i in range(msg_5["number_elevation_cuts"]):
-            msg_5_elev = _unpack_dictionary(
+    
+        # Read elevation data for each cut
+        elevation_data = []
+        for _ in range(msg5_header['number_elevation_cuts']):
+            elev = _unpack_dictionary(
                 self._rh.read(LEN_MSG_5_ELEV, width=1),
                 MSG_5_ELEV,
                 self._rawdata,
-                byte_order=">",
+                byte_order=">"
             )
-            msg_5["elevation_data"].append(msg_5_elev)
-        return msg_5
+            # Convert elevation angle from scaled value to degrees
+            elev['elevation_angle'] = elev['elevation_angle'] * 360 / 65536
+            elevation_data.append(elev)
+    
+        return {
+            'message_header': msg5_header,
+            'pattern_type': msg5_header['pattern_type'],
+            'pattern_number': msg5_header['pattern_number'],
+            'number_elevation_cuts': msg5_header['number_elevation_cuts'],
+            'clutter_map_group_number': msg5_header['clutter_map_group_number'],
+            'doppler_velocity_resolution': msg5_header['doppler_velocity_resolution'],
+            'pulse_width': msg5_header['pulse_width'],
+            'elevation_data': elevation_data
+        }
 
     def get_message_header(self):
         """Read and unpack message header."""
