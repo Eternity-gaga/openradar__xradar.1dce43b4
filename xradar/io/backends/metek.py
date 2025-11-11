@@ -657,15 +657,13 @@ def open_metek_datatree(filename_or_obj, **kwargs):
     dtree: xarray.DataTree
         DataTree
     """
-    # handle kwargs, extract first_dim
-    backend_kwargs = kwargs.pop("backend_kwargs", {})
     optional = backend_kwargs.pop("optional", True)
     sweep = kwargs.pop("sweep", None)
     sweeps = []
     kwargs["backend_kwargs"] = backend_kwargs
 
     if isinstance(sweep, str):
-        sweeps = [sweep]
+        pass
     elif isinstance(sweep, int):
         sweeps = [f"sweep_{sweep}"]
     elif isinstance(sweep, list):
@@ -674,7 +672,7 @@ def open_metek_datatree(filename_or_obj, **kwargs):
         else:
             sweeps.extend(sweep)
     else:
-        sweeps = ["sweep_0"]
+        pass
 
     ls_ds: list[xr.Dataset] = [
         xr.open_dataset(filename_or_obj, group=swp, engine="metek", **kwargs)
@@ -688,5 +686,4 @@ def open_metek_datatree(filename_or_obj, **kwargs):
         ),
         "/radar_calibration": _get_radar_calibration(ls_ds, radar_calibration_subgroup),
     }
-    dtree = _attach_sweep_groups(dtree, ls_ds)
     return DataTree.from_dict(dtree)
