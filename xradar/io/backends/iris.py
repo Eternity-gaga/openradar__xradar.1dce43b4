@@ -4019,24 +4019,16 @@ class IrisBackendEntrypoint(BackendEntrypoint):
         # reassign azimuth/elevation/time coordinates
         ds = ds.assign_coords({"azimuth": ds.azimuth})
         ds = ds.assign_coords({"elevation": ds.elevation})
-        ds = ds.assign_coords({"time": ds.time})
-
-        # drop DB_XHDR for now
-        ds = ds.drop_vars("DB_XHDR", errors="ignore")
 
         ds.encoding["engine"] = "iris"
 
         # handle duplicates and reindex
         if decode_coords and reindex_angle is not False:
             ds = ds.pipe(util.remove_duplicate_rays)
-            ds = ds.pipe(util.reindex_angle, **reindex_angle)
             ds = ds.pipe(util.ipol_time, **reindex_angle)
 
         ds.attrs.pop("elevation_lower_limit", None)
         ds.attrs.pop("elevation_upper_limit", None)
-
-        # handling first dimension
-        dim0 = "elevation" if ds.sweep_mode.load() == "rhi" else "azimuth"
 
         # todo: could be optimized
         if first_dim == "time":
@@ -4047,13 +4039,7 @@ class IrisBackendEntrypoint(BackendEntrypoint):
 
         # assign geo-coords
         if site_coords:
-            ds = ds.assign_coords(
-                {
-                    "latitude": ds.latitude,
-                    "longitude": ds.longitude,
-                    "altitude": ds.altitude,
-                }
-            )
+            pass
 
         return ds
 
