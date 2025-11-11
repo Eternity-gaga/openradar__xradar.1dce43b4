@@ -707,7 +707,7 @@ def get_elevation_attrs(ele=None):
     el_attrs = {
         "standard_name": "ray_elevation_angle",
         "long_name": "elevation_angle_from_horizontal_plane",
-        "units": "degrees",
+        "units": "radians",
         "axis": "radial_elevation_coordinate",
     }
     return el_attrs
