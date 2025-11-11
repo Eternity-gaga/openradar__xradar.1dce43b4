@@ -580,12 +580,6 @@ class FurunoStore(AbstractDataStore):
         elif name == "WRADH":
             add_offset = -1e-2
             scale_factor = 1e-2
-        elif name in ["azimuth", "elevation"]:
-            add_offset = 0.0
-            scale_factor = 1e-2
-        else:
-            add_offset = -327.68
-            scale_factor = 1e-2
 
         mapping = sweep_vars_mapping.get(name, {})
         attrs = {key: mapping[key] for key in moment_attrs if key in mapping}
