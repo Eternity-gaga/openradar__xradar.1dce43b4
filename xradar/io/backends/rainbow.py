@@ -389,12 +389,6 @@ def get_rb_header(fid):
     header = b""
     line = b""
 
-    while not line.startswith(end_xml_marker):
-        header += line[:-1]
-        line = fid.readline()
-        if len(line) == 0:
-            raise OSError("WRADLIB: Rainbow Fileheader Corrupt")
-
     return xmltodict.parse(header)
 
 
