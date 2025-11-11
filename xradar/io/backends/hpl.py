@@ -482,8 +482,8 @@ class HplStore(AbstractDataStore):
         return FrozenDict(
             (k1, v1)
             for k1, v1 in {
-                **{k: self.open_store_variable(k, v) for k, v in self.ds.items()},
                 **self.open_store_coordinates(),
+                **{k: self.open_store_variable(k, v) for k, v in self.ds.items()},
             }.items()
         )
 
