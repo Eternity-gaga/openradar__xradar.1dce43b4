@@ -570,7 +570,6 @@ class FurunoStore(AbstractDataStore):
         dim = self.root.first_dimension
 
         data = indexing.LazilyOuterIndexedArray(FurunoArrayWrapper(var))
-        encoding = {"group": self._group, "source": self._filename}
         if name == "PHIDP":
             add_offset = 360 * -32768 / 65535
             scale_factor = 360 / 65535
@@ -586,16 +585,12 @@ class FurunoStore(AbstractDataStore):
         else:
             add_offset = -327.68
             scale_factor = 1e-2
-
-        mapping = sweep_vars_mapping.get(name, {})
         attrs = {key: mapping[key] for key in moment_attrs if key in mapping}
         if name in ["azimuth", "elevation"]:
             attrs = get_azimuth_attrs() if name == "azimuth" else get_elevation_attrs()
             attrs["add_offset"] = add_offset
-            attrs["scale_factor"] = scale_factor
             # choose maximum of dtype here, because it is out of the valid range
             attrs["_FillValue"] = np.ma.minimum_fill_value(data.dtype)
-            dims = (dim,)
             # do not propagate a1gate and angle_res for now
             # if name == self.ds.first_dimension:
             #    attrs["a1gate"] = self.ds.a1gate
@@ -607,9 +602,6 @@ class FurunoStore(AbstractDataStore):
                 attrs["scale_factor"] = scale_factor
                 attrs["_FillValue"] = 0.0
             dims = (dim, "range")
-        attrs["coordinates"] = (
-            "elevation azimuth range latitude longitude altitude time"
-        )
         return Variable(dims, data, attrs, encoding)
 
     def open_store_coordinates(self):
