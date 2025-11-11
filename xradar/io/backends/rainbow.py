@@ -678,6 +678,20 @@ class RainbowStore(AbstractDataStore):
             step = -anglestep
 
         if dim == "azimuth":
+            startel = Variable((dim,), startangle, get_azimuth_attrs(), encoding)
+
+            if stop:
+                elevation = startel + step / 2.0
+            else:
+                stop_idx = ray.index(stop)
+                stopangle = indexing.LazilyOuterIndexedArray(
+                    RainbowArrayWrapper(self, stop_idx, stop)
+                )
+                stopel = Variable((dim,), stopangle, get_elevation_attrs(), encoding)
+                elevation = (startel + stopel) / 2.0
+
+            azimuth = np.ones_like(elevation) * float(var["posangle"])
+        else:
             startaz = Variable((dim,), startangle, get_azimuth_attrs(), encoding)
             if stop:
                 stop_idx = ray.index(stop)
@@ -695,20 +709,6 @@ class RainbowStore(AbstractDataStore):
                 azimuth[azimuth < 0] += 360
 
             elevation = np.ones_like(azimuth) * float(var["posangle"])
-        else:
-            startel = Variable((dim,), startangle, get_azimuth_attrs(), encoding)
-
-            if stop:
-                stop_idx = ray.index(stop)
-                stopangle = indexing.LazilyOuterIndexedArray(
-                    RainbowArrayWrapper(self, stop_idx, stop)
-                )
-                stopel = Variable((dim,), stopangle, get_elevation_attrs(), encoding)
-                elevation = (startel + stopel) / 2.0
-            else:
-                elevation = startel + step / 2.0
-
-            azimuth = np.ones_like(elevation) * float(var["posangle"])
 
         dstr = var["slicedata"]["@date"]
         tstr = var["slicedata"]["@time"]
