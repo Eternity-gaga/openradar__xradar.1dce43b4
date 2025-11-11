@@ -396,7 +396,24 @@ class HplFile:
         return self
 
     def __exit__(self, type, value, traceback):
+        """Context manager exit method to ensure file is properly closed.
+    
+        Parameters
+        ----------
+        type : Exception type
+            The exception type if one occurred
+        value : Exception value
+            The exception value if one occurred
+        traceback : Traceback
+            The traceback if an exception occurred
+        
+        Returns
+        -------
+        bool
+            False to propagate any exceptions, True would suppress them
+        """
         self.close()
+        return False
 
     @property
     def data(self):
