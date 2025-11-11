@@ -2764,8 +2764,8 @@ class IrisProductHeader(IrisHeaderBase):
         return SIGMET_DATA_TYPES[data_type]
 
     def init_header(self, rawdata=False):
-        self._product_type_code = self.get_product_type_code()
         self.get_product_specific_info(rawdata)
+        self._product_type_code = self.get_product_type_code()
 
     def get_product_type_code(self):
         """Returns product type code."""
