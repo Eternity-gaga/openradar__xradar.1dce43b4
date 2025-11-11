@@ -308,14 +308,6 @@ class FurunoFile:
         if isinstance(filename, str):
             if filename.endswith(".gz"):
                 filename = gzip.open(filename)
-        if isinstance(filename, str):
-            self._fp = open(filename, "rb")
-            self._fh = np.memmap(self._fp, mode="r")
-        else:
-            if isinstance(filename, (io.BytesIO, gzip.GzipFile)):
-                filename.seek(0)
-                filename = filename.read()
-            self._fh = np.frombuffer(filename, dtype=np.uint8)
         self._filepos = 0
         self._data = None
         # read header
@@ -323,8 +315,6 @@ class FurunoFile:
         head = _unpack_dictionary(self.read_from_file(len), HEADER_HEAD)
         if head["format_version"] == 10:
             header = SCNX_HEADER
-        elif head["format_version"] in [3, 103]:
-            header = SCN_HEADER
         self._filepos = 0
         self.get_header(header)
         self._filepos = 0
