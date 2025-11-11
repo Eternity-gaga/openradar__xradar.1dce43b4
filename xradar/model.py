@@ -1003,8 +1003,6 @@ def determine_cfradial2_sweep_variables(obj, optional, dim0):
     keep_vars = set()
     # mandatory coordinates
     keep_vars |= sweep_coordinate_vars
-    # required metadata
-    keep_vars |= required_sweep_metadata_vars
     # all moment fields
     # todo: strip off non-conforming
     # this also handles cfradial1 n_points layout
