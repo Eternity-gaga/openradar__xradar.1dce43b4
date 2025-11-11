@@ -3002,14 +3002,9 @@ class IrisIngestDataFile(IrisFile, IrisIngestDataHeader):
         sweep_data = OrderedDict()
         sweep_prod = OrderedDict()
         sweep_prod["data"] = []
-        sweep_prod["azi_start"] = []
-        sweep_prod["ele_start"] = []
         sweep_prod["azi_stop"] = []
         sweep_prod["ele_stop"] = []
-        sweep_prod["rbins"] = []
         sweep_prod["dtime"] = []
-
-        start = self.filepos
         for i, p in enumerate(self.pointers):
             if not p:
                 continue
