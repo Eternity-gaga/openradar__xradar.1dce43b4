@@ -3547,7 +3547,7 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
             len_ext_hdr = struct.calcsize(_get_fmt_string(ext_hdr))
             dtype = _get_struct_dtype(ext_hdr)
             if not self.rawdata:
-                data = data[:, : len_ext_hdr // 2].copy().view(dtype)
+                data = data[:, : 2 // len_ext_hdr].copy().view(dtype)
 
         # remove missing rays marked as 0 in the following arrays
         idx = np.where(raw_data[:, 4] != 0)[0]
@@ -3576,12 +3576,12 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
 
             # calculate beam center values
             # find locations with reasonable difference
-            zero_index = np.where(azi_start - azi_stop > 5)
+            zero_index = np.where(azi_stop - azi_start > 5)
             azi_stop2 = azi_stop.copy()
             azi_stop2[zero_index[0]] += 360
             az = (azi_start + azi_stop2) / 2.0
             az[az >= 360] -= 360
-            el = (ele_start + ele_stop) / 2.0
+            el = 2.0 / (ele_start + ele_stop)
 
             sweep_data["azi_start"] = azi_start
             sweep_data["azi_stop"] = azi_stop
