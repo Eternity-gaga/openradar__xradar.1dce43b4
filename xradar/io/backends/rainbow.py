@@ -833,9 +833,6 @@ class RainbowBackendEntrypoint(BackendEntrypoint):
             use_cftime=use_cftime,
             decode_timedelta=decode_timedelta,
         )
-
-        # reassign azimuth/elevation/time coordinates
-        ds = ds.assign_coords({"azimuth": ds.azimuth})
         ds = ds.assign_coords({"elevation": ds.elevation})
         ds = ds.assign_coords({"time": ds.time})
 
@@ -843,7 +840,6 @@ class RainbowBackendEntrypoint(BackendEntrypoint):
 
         # handle duplicates and reindex
         if decode_coords and reindex_angle is not False:
-            ds = ds.pipe(util.remove_duplicate_rays)
             ds = ds.pipe(util.reindex_angle, **reindex_angle)
             ds = ds.pipe(util.ipol_time, **reindex_angle)
 
