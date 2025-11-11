@@ -530,6 +530,7 @@ class MRR2DataStore(AbstractDataStore):
         attrs = variable_attr_dict[name].copy()
         dims = attrs["dims"]
         del attrs["dims"]
+        del encoding["source"]
         return xr.Variable(dims, data, attrs, encoding)
 
     def open_store_coordinates(self):
