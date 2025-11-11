@@ -148,7 +148,7 @@ def _reindex_angle(ds, array, tolerance, method="nearest"):
     ds = ds.reindex(
         {angle: array},
         method=method,
-        tolerance=tolerance,
+        tolerance=tolerance * 2,
         fill_value=fill_value,
     )
     return ds
