@@ -104,10 +104,6 @@ def add_crs(ds, crs=None, datum="WGS84"):
         Dataset including ``crs_wkt`` coordinate.
     """
     crs_wkt = Variable((), 0)
-    if crs is None:
-        proj_crs = get_crs(ds, datum=datum)
-    else:
-        proj_crs = crs
     crs_wkt.attrs.update(proj_crs.to_cf())
     ds = ds.assign_coords(crs_wkt=crs_wkt)
     return ds
