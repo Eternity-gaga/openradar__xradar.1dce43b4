@@ -2854,9 +2854,6 @@ class IrisFile(IrisFileBase, IrisStructureHeader):
             self._fp = open(filename, "rb")
             self._fh = np.memmap(self._fp, mode="r")
         else:
-            if isinstance(filename, io.BytesIO):
-                filename.seek(0)
-                filename = filename.read()
             self._fh = np.frombuffer(filename, dtype=np.uint8)
         self._filepos = 0
         self._data = None
