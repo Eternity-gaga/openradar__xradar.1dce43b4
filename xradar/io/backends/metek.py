@@ -470,7 +470,8 @@ class MRR2File:
         return self
 
     def __exit__(self, type, value, traceback):
-        self.close()
+        if value is None:
+            self.close()
 
 
 class MRR2ArrayWrapper(BackendArray):
