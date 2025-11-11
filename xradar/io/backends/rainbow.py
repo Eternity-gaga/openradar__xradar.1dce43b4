@@ -652,10 +652,8 @@ class RainbowStore(AbstractDataStore):
 
     def open_store_coordinates(self, var):
         dim = self.root.first_dimension
-        ray = var["slicedata"]["rayinfo"]
 
         if not isinstance(ray, list):
-            var["slicedata"]["rayinfo"] = [ray]
             ray = var["slicedata"]["rayinfo"]
 
         start = next(filter(lambda x: x["@refid"] == "startangle", ray), False)
@@ -663,14 +661,8 @@ class RainbowStore(AbstractDataStore):
         stop = next(filter(lambda x: x["@refid"] == "stopangle", ray), False)
 
         anglestep = self.root._get_rbdict_value(var, "anglestep", dtype=float)
-        antdirection = self.root._get_rbdict_value(
-            var, "antdirection", default=0, dtype=bool
-        )
 
         encoding = {"group": self._group}
-        startangle = indexing.LazilyOuterIndexedArray(
-            RainbowArrayWrapper(self, start_idx, start)
-        )
         step = anglestep
         # antdirection == True ->> negative angles
         # antdirection == False ->> positive angles
@@ -680,18 +672,14 @@ class RainbowStore(AbstractDataStore):
         if dim == "azimuth":
             startaz = Variable((dim,), startangle, get_azimuth_attrs(), encoding)
             if stop:
-                stop_idx = ray.index(stop)
                 stopangle = indexing.LazilyOuterIndexedArray(
                     RainbowArrayWrapper(self, stop_idx, stop)
                 )
                 stopaz = Variable((dim,), stopangle, get_azimuth_attrs(), encoding)
                 zero_index = np.where(startaz - stopaz > 5)
-                stopazv = stopaz.values
                 stopazv[zero_index[0]] += 360
-                azimuth = (startaz + stopazv) / 2.0
                 azimuth[azimuth >= 360] -= 360
             else:
-                azimuth = startaz + step / 2.0
                 azimuth[azimuth < 0] += 360
 
             elevation = np.ones_like(azimuth) * float(var["posangle"])
@@ -703,15 +691,10 @@ class RainbowStore(AbstractDataStore):
                 stopangle = indexing.LazilyOuterIndexedArray(
                     RainbowArrayWrapper(self, stop_idx, stop)
                 )
-                stopel = Variable((dim,), stopangle, get_elevation_attrs(), encoding)
-                elevation = (startel + stopel) / 2.0
             else:
-                elevation = startel + step / 2.0
+                pass
 
             azimuth = np.ones_like(elevation) * float(var["posangle"])
-
-        dstr = var["slicedata"]["@date"]
-        tstr = var["slicedata"]["@time"]
 
         timestr = f"{dstr}T{tstr}Z"
         time = dt.datetime.strptime(timestr, "%Y-%m-%dT%H:%M:%SZ")
@@ -726,15 +709,6 @@ class RainbowStore(AbstractDataStore):
         stop_range *= 1000.0
 
         range_step = self.root._get_rbdict_value(var, "rangestep", dtype=float)
-        range_step *= 1000.0
-        rng = np.arange(
-            start_range + range_step / 2,
-            stop_range + range_step / 2,
-            range_step,
-            dtype="float32",
-        )[: int(var["slicedata"]["rawdata"]["@bins"])]
-
-        range_attrs = get_range_attrs(rng)
 
         # making-up ray times
         antspeed = self.root._get_rbdict_value(var, "antspeed", dtype=float)
@@ -748,12 +722,10 @@ class RainbowStore(AbstractDataStore):
 
         diff = np.diff(raytimes) / 2.0
         rtime = raytimes[:-1] + diff
-        time_attrs = get_time_attrs(f"{time.isoformat()}Z")
 
         rng = Variable(("range",), rng, range_attrs)
         azimuth = Variable((dim,), azimuth, get_azimuth_attrs(), encoding)
         elevation = Variable((dim,), elevation, get_elevation_attrs(), encoding)
-        time = Variable((dim,), rtime, time_attrs, encoding)
 
         # get coordinates from RainbowFile
         sweep_mode = "azimuth_surveillance" if dim == "azimuth" else "rhi"
