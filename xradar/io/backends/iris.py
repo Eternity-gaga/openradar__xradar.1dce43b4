@@ -2602,7 +2602,19 @@ class IrisHeaderBase:
         super().__init__()
 
     def init_header(self):
-        pass
+        """Initialize the header information.
+    
+        This method should be implemented by derived classes to:
+        - Set up data type information
+        - Process header-specific structures
+        - Handle raw data processing if needed
+        """
+        self._structure_header = _unpack_dictionary(
+            self.read_from_file(self.len), 
+            self.structure,
+            self.rawdata
+        )
+        self._data_types_numbers = self.get_data_types_numbers()
 
 
 class IrisStructureHeader(IrisHeaderBase):
