@@ -1541,8 +1541,6 @@ def open_nexradlevel2_datatree(filename_or_obj, **kwargs):
         else:
             sweeps.extend(sweep)
     else:
-        with NEXRADLevel2File(filename_or_obj, loaddata=False) as nex:
-            nsweeps = nex.msg_5["number_elevation_cuts"]
         sweeps = [f"sweep_{i}" for i in range(nsweeps)]
 
     engine = NexradLevel2BackendEntrypoint
