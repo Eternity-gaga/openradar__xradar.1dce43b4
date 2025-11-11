@@ -1414,9 +1414,8 @@ class NexradLevel2BackendEntrypoint(BackendEntrypoint):
     """
     Xarray BackendEntrypoint for NEXRAD Level2 Data
     """
-
-    description = "Open NEXRAD Level2 files in Xarray"
-    url = "tbd"
+    description = 'Open NEXRAD Level2 files in Xarray'
+    url = 'tbd'
 
     def open_dataset(
         self,
@@ -1430,63 +1429,72 @@ class NexradLevel2BackendEntrypoint(BackendEntrypoint):
         use_cftime=None,
         decode_timedelta=None,
         group=None,
-        first_dim="auto",
+        first_dim='auto',
         reindex_angle=False,
         fix_second_angle=False,
         site_coords=True,
         optional=True,
     ):
+        """Open and decode a NEXRAD Level2 file into an xarray Dataset.
+
+        Parameters
+        ----------
+        filename_or_obj : str, Path, or file-like
+            Source of NEXRAD Level2 data to open
+        group : str, optional
+            Sweep group to open (e.g. 'sweep_0')
+        first_dim : str
+            Can be ``time`` or ``auto`` first dimension. If set to ``auto``,
+            first dimension will be either ``azimuth`` or ``elevation`` depending on
+            type of sweep. Defaults to ``auto``.
+        reindex_angle : bool or dict
+            Defaults to False, no reindexing. Given dict should contain the kwargs to
+            reindex_angle. Only invoked if `decode_coord=True`.
+        fix_second_angle : bool
+            If True, fixes erroneous second angle data. Defaults to ``False``.
+        site_coords : bool
+            Attach radar site-coordinates to Dataset, defaults to ``True``.
+        **kwargs : dict
+            Additional arguments passed on to xarray.open_dataset
+
+        Returns
+        -------
+        dataset : xarray.Dataset
+            Dataset containing NEXRAD data for the requested sweep
+        """
         store = NexradLevel2Store.open(
             filename_or_obj,
             group=group,
-            loaddata=False,
         )
 
-        store_entrypoint = StoreBackendEntrypoint()
-
-        ds = store_entrypoint.open_dataset(
-            store,
-            mask_and_scale=mask_and_scale,
-            decode_times=decode_times,
-            concat_characters=concat_characters,
-            decode_coords=decode_coords,
-            drop_variables=drop_variables,
-            use_cftime=use_cftime,
-            decode_timedelta=decode_timedelta,
+        ds = xr.Dataset(
+            store.get_variables(),
+            attrs=store.get_attrs(),
         )
 
-        # reassign azimuth/elevation/time coordinates
-        ds = ds.assign_coords({"azimuth": ds.azimuth})
-        ds = ds.assign_coords({"elevation": ds.elevation})
-        ds = ds.assign_coords({"time": ds.time})
-
-        ds.encoding["engine"] = "nexradlevel2"
-
-        # handle duplicates and reindex
-        if decode_coords and reindex_angle is not False:
-            ds = ds.pipe(util.remove_duplicate_rays)
-            ds = ds.pipe(util.reindex_angle, **reindex_angle)
-            ds = ds.pipe(util.ipol_time, **reindex_angle)
-
-        # handling first dimension
-        dim0 = "elevation" if ds.sweep_mode.load() == "rhi" else "azimuth"
-
-        # todo: could be optimized
-        if first_dim == "time":
-            ds = ds.swap_dims({dim0: "time"})
-            ds = ds.sortby("time")
-        else:
-            ds = ds.sortby(dim0)
-
-        # assign geo-coords
-        if site_coords:
-            ds = ds.assign_coords(
-                {
-                    "latitude": ds.latitude,
-                    "longitude": ds.longitude,
-                    "altitude": ds.altitude,
-                }
+        # Handle decoding options
+        if decode_coords:
+            ds = ds.set_coords(
+                ["time", "range", "azimuth", "elevation", "latitude", "longitude", "altitude"]
             )
+
+        if mask_and_scale:
+            for var in ds.data_vars:
+                if "scale_factor" in ds[var].attrs and "add_offset" in ds[var].attrs:
+                    ds[var].encoding.update({
+                        "scale_factor": ds[var].attrs.pop("scale_factor"),
+                        "add_offset": ds[var].attrs.pop("add_offset"),
+                    })
+
+        if decode_times:
+            ds["time"].encoding.update({
+                "units": "milliseconds since 1970-01-01",
+                "calendar": "proleptic_gregorian",
+            })
+            ds["time"] = xr.decode_cf(ds[["time"]])["time"]
+
+        if drop_variables is not None:
+            ds = ds.drop_vars(drop_variables)
 
         return ds
 
