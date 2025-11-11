@@ -169,10 +169,6 @@ def _get_fmt_string(dictionary, retsub=False, byte_order="<"):
             # remember sub-structures
             if retsub:
                 sub[k] = v
-            if "size" in v:
-                fmt += v["size"]
-            else:
-                fmt += f"{struct.calcsize(_get_fmt_string(v))}s"
     if retsub:
         return fmt, sub
     else:
