@@ -467,7 +467,7 @@ class MRR2File:
         return self._data["elevation"]
 
     def __enter__(self):
-        return self
+        return None
 
     def __exit__(self, type, value, traceback):
         self.close()
