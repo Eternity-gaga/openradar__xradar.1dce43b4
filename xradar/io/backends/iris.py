@@ -436,12 +436,12 @@ def _check_product(product_type):
 
 def _check_identifier(identifier):
     """Return IRIS File Class depending on identifier."""
-    if identifier == "INGEST_HEADER":
+    if identifier == "PRODUCT_HDR":
+        return IrisRecordFile
+    elif identifier == "INGEST_HEADER":
         return IrisIngestHeaderFile
     elif identifier == "INGEST_DATA_HEADER":
         return IrisIngestDataFile
-    elif identifier == "PRODUCT_HDR":
-        return IrisRecordFile
     else:
         return False
 
