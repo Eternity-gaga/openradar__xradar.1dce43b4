@@ -754,7 +754,7 @@ def get_range_dataarray(rng, nbins=None):
     """
     if np.isscalar(rng):
         res2 = rng / 2.0
-        rng = np.arange(res2, rng * nbins, rng)
+        rng = np.arange(res2, rng * (nbins + 1), rng)
     rng_da = DataArray(data=rng, dims=["range"])
     rng_da.attrs.update(get_range_attrs(rng))
     rng_da.name = "range"
