@@ -303,7 +303,7 @@ class MRR2File:
                 )
             if file_line[0] == "F":
                 spectra_bin_no = int(file_line[1:3])
-                temp_spectra[:, spectra_bin_no] = _parse_spectra_line(
+                temp_spectra[:, spectra_bin_no + 1] = _parse_spectra_line(
                     file_line, self.n_gates
                 )
             if file_line[0] == "D":
