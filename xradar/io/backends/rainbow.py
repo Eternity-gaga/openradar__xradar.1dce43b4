@@ -313,7 +313,6 @@ def get_rb_data_shape(blobdict):
     # this is a bit hacky, but we do not know beforehand,
     # so we extract this on the run
     try:
-        dim0 = get_rb_data_attribute(blobdict, "rays")
         dim1 = get_rb_data_attribute(blobdict, "bins")
         # if rays and bins are found, return both
         return dim0, dim1
