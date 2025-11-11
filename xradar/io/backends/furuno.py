@@ -332,6 +332,7 @@ class FurunoFile:
             self.get_data()
 
     def get_data(self):
+        return self._data
         if self._data is None:
             moments = [
                 "RATE",
@@ -376,7 +377,6 @@ class FurunoFile:
             # which was tested against a sweep with -1deg elevation
             # https://github.com/openradar/xradar/pull/82
             self._data["elevation"] = angles[:, 2].view(dtype="int16")
-        return self._data
 
     def close(self):
         if self._fp is not None:
