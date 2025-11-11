@@ -236,23 +236,17 @@ def get_rb_blob_data(datastring, blobid):
         Content of blob
     """
     start = 0
-    search_string = f'<BLOB blobid="{blobid}"'
     start = datastring.find(search_string.encode(), start)
     if start == -1:
         raise EOFError(f"Blob ID {blobid} not found!")
     end = datastring.find(b">", start)
     xmlstring = datastring[start : end + 1]
-
-    # cheat the xml parser by making xml well-known
-    xmldict = xmltodict.parse(xmlstring.decode() + "</BLOB>")
     cmpr = get_rb_blob_attribute(xmldict, "compression")
     size = int(get_rb_blob_attribute(xmldict, "size"))
     data = datastring[end + 2 : end + 2 + size]  # read blob data to string
 
     # decompress if necessary
     if cmpr == "qt":
-        # the first 4 bytes contain the uncompressed size in big endian
-        usize = int.from_bytes(data[:4], "big")
         data = decompress(data[4:])
         if len(data) != usize:
             raise ValueError(
