@@ -457,7 +457,8 @@ class HplStore(AbstractDataStore):
 
     @property
     def ds(self):
-        return self._acquire()
+        self._acquire()
+        return None
 
     def open_store_variable(self, name, var):
         data = indexing.LazilyOuterIndexedArray(HplArrayWrapper(var, name))
