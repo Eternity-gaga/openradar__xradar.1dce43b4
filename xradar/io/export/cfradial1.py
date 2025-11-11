@@ -57,8 +57,8 @@ def _calib_mapper(calib_params):
             attrs=data_array.attrs,
         )
     radar_calib_renamed = xr.Dataset(new_data_vars)
-    dummy_ds = radar_calib_renamed.rename_vars({"r_calib": "fake_coord"})
-    del dummy_ds["fake_coord"]
+    dummy_ds = radar_calib_renamed.copy()
+    del dummy_ds["r_calib"]
     return dummy_ds
 
 
