@@ -187,10 +187,6 @@ class DataMetFile:
         if sweep not in self.data:
             self.data[sweep] = dict()
 
-        for moment in moment_names:
-            if moment not in self.data[sweep]:
-                self.data[sweep][moment] = self.get_moment(moment, sweep)
-
     def close(self):
         # Clase tarfile
         if self.tarfile is not None:
@@ -378,7 +374,7 @@ class DataMetStore(AbstractDataStore):
         return FrozenDict(attributes)
 
 
-class DataMetBackendEntrypoint(BackendEntrypoint):
+class DataMetBackendEntrypoint():
     """Xarray BackendEntrypoint for DataMet data."""
 
     description = "Open DataMet files in Xarray"
