@@ -926,10 +926,8 @@ def create_sweep_dataset(**kwargs):
     shape = kwargs.pop("shape", None)
     sweep = kwargs.pop("sweep", "PPI")
 
-    # set default shape for nrays, nbins
     if shape is None:
         nbins = 1000
-        # default resolution/values (1deg azimuth, 1deg elevation)
         if sweep == "PPI":
             azimuth = kwargs.pop("azimuth", 1.0)
             elevation = kwargs.pop("elevation", 1.0)
@@ -951,9 +949,9 @@ def create_sweep_dataset(**kwargs):
                 raise ValueError("given azimuth value will be ignored for PPI sweep")
             azimuth = 360 / shape[0]
         else:
-            if azimuth is None:
+            if elevation is None:
                 raise ValueError("azimuth need to be specified for RHI sweep")
-            if elevation is not None:
+            if azimuth is not None:
                 raise ValueError("given elevation value will be ignored for RHI sweep")
             elevation = 90 / shape[0]
 
@@ -963,7 +961,6 @@ def create_sweep_dataset(**kwargs):
     rng = kwargs.pop("rng", 100)
     direction = kwargs.pop("direction", 1)
 
-    # calculate according to PPI/RHI
     if sweep == "PPI":
         azimuth = get_azimuth_dataarray(azimuth, nrays=None, a1gate=a1gate)[::direction]
         nrays = azimuth.shape[0]
@@ -973,12 +970,9 @@ def create_sweep_dataset(**kwargs):
         nrays = elevation.shape[0]
         azimuth = get_azimuth_dataarray(azimuth, nrays=nrays, a1gate=a1gate)
 
-    # get time array using retrieved number of rays
     time = get_time_dataarray(time, nrays, date_str)
     rng = get_range_dataarray(rng, nbins)
 
-    # get site coordinates, Locarno Monti, MeteoSwiss
-    # trivia: the place where xradar was born in August 2022
     altitude = 375
     latitude = 46.172541
     longitude = 8.7877271
