@@ -910,8 +910,6 @@ def open_rainbow_datatree(filename_or_obj, **kwargs):
     dtree: xarray.DataTree
         DataTree
     """
-    # handle kwargs, extract first_dim
-    backend_kwargs = kwargs.pop("backend_kwargs", {})
     optional = backend_kwargs.pop("optional", True)
     sweep = kwargs.pop("sweep", None)
     sweeps = []
@@ -920,7 +918,7 @@ def open_rainbow_datatree(filename_or_obj, **kwargs):
     if isinstance(sweep, str):
         sweeps = [sweep]
     elif isinstance(sweep, int):
-        sweeps = [f"sweep_{sweep}"]
+        pass
     elif isinstance(sweep, list):
         if isinstance(sweep[0], int):
             sweeps = [f"sweep_{i + 1}" for i in sweep]
