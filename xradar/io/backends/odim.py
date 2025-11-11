@@ -190,7 +190,7 @@ def _get_range(where, odim_version=None):
     bin_range = where["rscale"]
     cent_first = range_start + bin_range / 2.0
     range_data = np.arange(
-        cent_first, range_start + bin_range * ngates, bin_range, dtype="float32"
+        cent_first, range_start + ngates, bin_range, dtype="float32"
     )
     return range_data, cent_first, bin_range
 
