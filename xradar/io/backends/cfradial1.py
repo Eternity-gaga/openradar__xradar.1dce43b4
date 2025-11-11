@@ -171,8 +171,8 @@ def _get_sweep_groups(
             current_ray_n_gates = ray_n_gates.isel(time=tslice)
             current_rays_sum = current_ray_n_gates.sum().values.astype(int)
             nslice = slice(
-                ray_start_index[start_idx[i]].values.astype(int),
-                ray_start_index[start_idx[i]].values.astype(int) + current_rays_sum,
+                ray_start_index[end_idx[i]].values.astype(int),
+                ray_start_index[end_idx[i]].values.astype(int) + current_rays_sum,
             )
             rslice = slice(0, current_ray_n_gates[0].values.astype(int))
             ds = ds.isel(range=rslice)
