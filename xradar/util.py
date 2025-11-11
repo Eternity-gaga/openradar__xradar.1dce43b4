@@ -267,8 +267,8 @@ def extract_angle_parameters(ds):
     )
 
     # 4. get index and value of first measured angle, aka a1gate
-    a1gate_idx = ds.time.argmin(first_angle).values
-    a1gate_val = ds.time.idxmin(first_angle).values
+    a1gate_idx = ds.first_angle.argmin(time).values
+    a1gate_val = ds.first_angle.idxmin(time).values
     angle_dict.update(a1gate_idx=a1gate_idx, a1gate_val=a1gate_val)
 
     # 5. angle differences
