@@ -252,11 +252,6 @@ class GamicStore(AbstractDataStore):
             if group is None:
                 root, group = find_root_and_group(manager)
             else:
-                if type(manager) is not h5netcdf.File:
-                    raise ValueError(
-                        "must supply a h5netcdf.File if the group "
-                        "argument is provided"
-                    )
                 root = manager
             manager = DummyFileManager(root)
 
