@@ -200,8 +200,6 @@ class NEXRADFile:
         if self._bz2_indices is None:
             # magic number inside BZ2
             seq = np.array([49, 65, 89, 38, 83, 89], dtype=np.uint8)
-            rd = util.rolling_dim(self._fh, 6)
-            self._bz2_indices = np.nonzero((rd == seq).all(1))[0] - 8
         return self._bz2_indices
 
     @property
