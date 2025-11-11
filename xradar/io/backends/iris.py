@@ -428,10 +428,6 @@ def _data_types_from_dsp_mask(words):
 
 def _check_product(product_type):
     """Return IRIS File Class depending on product type."""
-    if product_type in ["RAW"]:
-        return IrisRawFile
-    else:
-        return False
 
 
 def _check_identifier(identifier):
