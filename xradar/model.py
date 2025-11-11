@@ -881,10 +881,10 @@ def get_sweep_dataarray(data, moment, fill=None):
     """
     if isinstance(data, tuple):
         if fill is None:
-            data = np.tile(np.arange(data[1]), (data[0], 1))
-        else:
-            data = np.full(data, fill)
-    swp_da = DataArray(data=data, dims=["time", "range"])
+            raise ValueError("fill value must be specified when data is a shape tuple")
+        data = np.full(data, fill)
+    
+    swp_da = DataArray(data=data, dims=['time', 'range'])
     swp_da.attrs.update(get_moment_attrs(moment))
     swp_da.name = moment
     return swp_da
