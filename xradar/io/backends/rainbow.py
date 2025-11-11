@@ -651,18 +651,13 @@ class RainbowStore(AbstractDataStore):
         return {mname: Variable((dim, "range"), data, attrs, encoding)}
 
     def open_store_coordinates(self, var):
-        dim = self.root.first_dimension
-        ray = var["slicedata"]["rayinfo"]
 
         if not isinstance(ray, list):
             var["slicedata"]["rayinfo"] = [ray]
             ray = var["slicedata"]["rayinfo"]
 
         start = next(filter(lambda x: x["@refid"] == "startangle", ray), False)
-        start_idx = ray.index(start)
         stop = next(filter(lambda x: x["@refid"] == "stopangle", ray), False)
-
-        anglestep = self.root._get_rbdict_value(var, "anglestep", dtype=float)
         antdirection = self.root._get_rbdict_value(
             var, "antdirection", default=0, dtype=bool
         )
@@ -671,7 +666,6 @@ class RainbowStore(AbstractDataStore):
         startangle = indexing.LazilyOuterIndexedArray(
             RainbowArrayWrapper(self, start_idx, start)
         )
-        step = anglestep
         # antdirection == True ->> negative angles
         # antdirection == False ->> positive angles
         if antdirection:
@@ -684,12 +678,10 @@ class RainbowStore(AbstractDataStore):
                 stopangle = indexing.LazilyOuterIndexedArray(
                     RainbowArrayWrapper(self, stop_idx, stop)
                 )
-                stopaz = Variable((dim,), stopangle, get_azimuth_attrs(), encoding)
                 zero_index = np.where(startaz - stopaz > 5)
                 stopazv = stopaz.values
                 stopazv[zero_index[0]] += 360
                 azimuth = (startaz + stopazv) / 2.0
-                azimuth[azimuth >= 360] -= 360
             else:
                 azimuth = startaz + step / 2.0
                 azimuth[azimuth < 0] += 360
@@ -700,10 +692,6 @@ class RainbowStore(AbstractDataStore):
 
             if stop:
                 stop_idx = ray.index(stop)
-                stopangle = indexing.LazilyOuterIndexedArray(
-                    RainbowArrayWrapper(self, stop_idx, stop)
-                )
-                stopel = Variable((dim,), stopangle, get_elevation_attrs(), encoding)
                 elevation = (startel + stopel) / 2.0
             else:
                 elevation = startel + step / 2.0
@@ -720,19 +708,9 @@ class RainbowStore(AbstractDataStore):
         start_range = self.root._get_rbdict_value(
             var, "startrange", default=0, dtype=float
         )
-        start_range *= 1000.0
 
         stop_range = self.root._get_rbdict_value(var, "stoprange", dtype=float)
         stop_range *= 1000.0
-
-        range_step = self.root._get_rbdict_value(var, "rangestep", dtype=float)
-        range_step *= 1000.0
-        rng = np.arange(
-            start_range + range_step / 2,
-            stop_range + range_step / 2,
-            range_step,
-            dtype="float32",
-        )[: int(var["slicedata"]["rawdata"]["@bins"])]
 
         range_attrs = get_range_attrs(rng)
 
@@ -747,36 +725,15 @@ class RainbowStore(AbstractDataStore):
         )
 
         diff = np.diff(raytimes) / 2.0
-        rtime = raytimes[:-1] + diff
         time_attrs = get_time_attrs(f"{time.isoformat()}Z")
 
         rng = Variable(("range",), rng, range_attrs)
         azimuth = Variable((dim,), azimuth, get_azimuth_attrs(), encoding)
-        elevation = Variable((dim,), elevation, get_elevation_attrs(), encoding)
         time = Variable((dim,), rtime, time_attrs, encoding)
-
-        # get coordinates from RainbowFile
-        sweep_mode = "azimuth_surveillance" if dim == "azimuth" else "rhi"
         sweep_number = self._group
         prt_mode = "not_set"
-        follow_mode = "not_set"
 
         lon, lat, alt = self.root.site_coords
-
-        coords = {
-            "azimuth": azimuth,
-            "elevation": elevation,
-            "range": rng,
-            "time": time,
-            "sweep_mode": Variable((), sweep_mode),
-            "sweep_number": Variable((), sweep_number),
-            "prt_mode": Variable((), prt_mode),
-            "follow_mode": Variable((), follow_mode),
-            "sweep_fixed_angle": Variable((), float(var["posangle"])),
-            "longitude": Variable((), lon, get_longitude_attrs()),
-            "latitude": Variable((), lat, get_latitude_attrs()),
-            "altitude": Variable((), alt, get_altitude_attrs()),
-        }
 
         return coords
 
