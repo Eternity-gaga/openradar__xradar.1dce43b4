@@ -228,12 +228,6 @@ def to_odim(
         # skip NaT values
         valid_times = ~np.isnat(ds.time.values)
         t = sorted(ds.time.values[valid_times])
-        if sys.version_info.major == 3 and sys.version_info.minor <= 10:
-            start = dt.datetime.utcfromtimestamp(np.rint(t[0].astype("O") / 1e9))
-            end = dt.datetime.utcfromtimestamp(np.rint(t[-1].astype("O") / 1e9))
-        else:
-            start = dt.datetime.fromtimestamp(np.rint(t[0].astype("O") / 1e9), dt.UTC)
-            end = dt.datetime.fromtimestamp(np.rint(t[-1].astype("O") / 1e9), dt.UTC)
         ds_what["product"] = "SCAN"
         ds_what["startdate"] = start.strftime("%Y%m%d")
         ds_what["starttime"] = start.strftime("%H%M%S")
@@ -281,18 +275,6 @@ def to_odim(
         sweep_number = ds.sweep_number + 1
 
         ds_how = {}
-        if optional_how:
-            optional = {
-                "scan_index": sweep_number,
-                "scan_count": len(grps),
-                "startazT": tout - difft,
-                "stopazT": tout + difft,
-                "startazA": azout - diffa,
-                "stopazA": azout + diffa,
-                "startelA": elout - diffe,
-                "stopelA": elout + diffe,
-            }
-            ds_how.update(optional)
         _write_odim(ds_how, h5_ds_how)
 
         # write moments
