@@ -225,166 +225,141 @@ class _H5NetCDFMetadata:
     def __init__(self, fileobj, group):
         self._root = fileobj
         self._group = group
-        self._how = None
-        self._what = None
-        self._where = None
-        self._dim0 = None
-        self._fixed_angle = None
+        self._need_time_recalc = False
 
     @property
     def coordinates(self):
-        # additional metadata which might come in handy in the future
-        # do not forward a1gate and angle_res for now
-        # a1gate = self.a1gate
-        # angle_res = _calculate_angle_res(locals()[dim])
-        # az_attrs["a1gate"] = a1gate
-        #
-        # if dim == "azimuth":
-        #     az_attrs["angle_res"] = angle_res
-        # else:
-        #     el_attrs["angle_res"] = angle_res
-
-        coordinates = {
+        """Return coordinate variables."""
+        coords = {
             "azimuth": self.azimuth,
             "elevation": self.elevation,
-            "time": self.time,
             "range": self.range,
-            "sweep_mode": self.sweep_mode,
-            "sweep_number": self.sweep_number,
-            "prt_mode": self.prt_mode,
-            "follow_mode": self.follow_mode,
-            "sweep_fixed_angle": self.sweep_fixed_angle,
-            "longitude": self.longitude,
-            "latitude": self.latitude,
-            "altitude": self.altitude,
+            "time": self.time,
         }
-        return coordinates
+        if hasattr(self, "site_coords"):
+            coords.update(self.site_coords)
+        return coords
 
     @property
     def first_dim(self):
-        warnings.warn(
-            "xradar: use of `first_dim` is deprecated, please use `dim0` instead.",
-            DeprecationWarning,
-        )
-        if self._dim0 is None:
-            self._dim0, self._fixed_angle = self._get_fixed_dim_and_angle()
-        return self._dim0
+        """Return first dimension name."""
+        return self.dim0
 
     @property
     def dim0(self):
         """Get name of first dimension."""
-        if self._dim0 is None:
-            self._dim0, self._fixed_angle = self._get_fixed_dim_and_angle()
-        return self._dim0
+        dim, _ = _get_fixed_dim_and_angle(self.where)
+        return dim
 
     def get_variable_dimensions(self, dims):
-        dimensions = []
-        for n, _ in enumerate(dims):
-            if n == 0:
-                dimensions.append(self.dim0)
-            elif n == 1:
-                dimensions.append("range")
-        return tuple(dimensions)
+        """Return variable dimensions with first dimension adjusted."""
+        dim0 = self.dim0
+        return tuple(dim0 if dim == "time" else dim for dim in dims)
 
     @property
     def site_coords(self):
+        """Return site coordinate variables."""
         return self._get_site_coords()
 
     @property
     def how(self):
         """Get how-group attributes."""
-        if self._how is None:
-            self._how = self.grp["how"].attrs
-        return self._how
+        return self._root[self._group]["how"].attrs
 
     @property
     def what(self):
         """Get what-group attributes."""
-        if self._what is None:
-            self._what = self.grp["what"].attrs
-        return self._what
+        return self._root[self._group]["what"].attrs
 
     @property
     def where(self):
         """Get where-group attributes."""
-        if self._where is None:
-            self._where = self.grp["where"].attrs
-        return self._where
+        return self._root[self._group]["where"].attrs
 
     def _get_odim_version(self):
-        version = self._root.attrs.get("Conventions", "None")
-        return version
+        """Get ODIM version from root attributes."""
+        return self._root.attrs.get("Conventions", None)
 
     def _get_site_coords(self):
-        lon = self._root["where"].attrs["lon"]
-        lat = self._root["where"].attrs["lat"]
-        alt = self._root["where"].attrs["height"]
-        return lon, lat, alt
+        """Get site coordinates from where group."""
+        where = self.where
+        return {
+            "latitude": Variable((), where["lat"], get_latitude_attrs()),
+            "longitude": Variable((), where["lon"], get_longitude_attrs()),
+            "altitude": Variable((), where["height"], get_altitude_attrs()),
+        }
 
     @property
     def azimuth(self):
         """Return azimuth Variable."""
-        return self._azimuth
+        try:
+            azimuth = _get_azimuth_how(self.how)
+        except (AttributeError, KeyError, TypeError):
+            azimuth = _get_azimuth_where(self.where)
+        return Variable((self.dim0,), azimuth, get_azimuth_attrs())
 
     @property
     def elevation(self):
         """Return elevation Variable."""
-        return self._elevation
+        try:
+            elevation = _get_elevation_how(self.how)
+        except (AttributeError, KeyError, TypeError):
+            elevation = _get_elevation_where(self.where)
+        return Variable((self.dim0,), elevation, get_elevation_attrs())
 
     @property
     def time(self):
         """Return time Variable."""
-        return self._time
+        return Variable((self.dim0,), self._get_ray_times(), get_time_attrs())
 
     @property
     def range(self):
         """Return range Variable."""
-        range_data, cent_first, bin_range = self._get_range()
-        range_attrs = get_range_attrs(range_data)
-        return Variable(("range",), range_data, range_attrs)
+        range_data, _, _ = _get_range(self.where)
+        return Variable(("range",), range_data, get_range_attrs())
 
     @property
     def longitude(self):
         """Return longitude Variable."""
-        return Variable((), self._root["where"].attrs["lon"], get_longitude_attrs())
+        return Variable((), self.where["lon"], get_longitude_attrs())
 
     @property
     def latitude(self):
         """Return latitude Variable."""
-        return Variable((), self._root["where"].attrs["lat"], get_latitude_attrs())
+        return Variable((), self.where["lat"], get_latitude_attrs())
 
     @property
     def altitude(self):
         """Return altitude Variable."""
-        return Variable((), self._root["where"].attrs["height"], get_altitude_attrs())
+        return Variable((), self.where["height"], get_altitude_attrs())
 
     @property
     def sweep_fixed_angle(self):
         """Return sweep_fixed_angle Variable."""
-        if self._fixed_angle is None:
-            self._dim0, self._fixed_angle = self._get_fixed_dim_and_angle()
-        return Variable((), self._fixed_angle)
+        _, angle = _get_fixed_dim_and_angle(self.where)
+        return Variable((), angle, {"standard_name": "sweep_fixed_angle"})
 
     @property
     def sweep_mode(self):
         """Return sweep_mode Variable."""
-        sweep_mode = "azimuth_surveillance" if self.dim0 == "azimuth" else "rhi"
-        return Variable((), sweep_mode)
+        mode = "rhi" if self.dim0 == "elevation" else "azimuth_surveillance"
+        return Variable((), mode, {"standard_name": "sweep_mode"})
 
     @property
     def sweep_number(self):
         """Return sweep_number Variable."""
-        return Variable((), self._sweep_number)
+        return Variable((), int(self._group.split("/")[0][7:]) - 1, 
+                       {"standard_name": "sweep_number"})
 
     @property
     def prt_mode(self):
         """Return prt_mode Variable."""
-        return Variable((), "not_set")
+        return Variable((), "fixed", {"standard_name": "prt_mode"})
 
     @property
     def follow_mode(self):
         """Return follow_mode Variable."""
-        return Variable((), "not_set")
+        return Variable((), "none", {"standard_name": "follow_mode"})
 
 
 class _OdimH5NetCDFMetadata(_H5NetCDFMetadata):
