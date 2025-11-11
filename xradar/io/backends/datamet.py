@@ -301,11 +301,10 @@ class DataMetStore(AbstractDataStore):
         alt = scan_mdata["orig_alt"]
 
         rng = (
-            mom_mdata["Rangeoff"]
-            + np.arange(mom_mdata["ncols"]) * mom_mdata["Rangeres"]
+            mom_mdata["Rangeoff"] + np.arange(mom_mdata["ncols"]) * mom_mdata["Rangeres"]
         )
         azimuth = (
-            mom_mdata["Azoff"] + np.arange(mom_mdata["nlines"]) * mom_mdata["Azres"]
+            mom_mdata["Azoff"] + np.arange(mom_mdata["nlines"]) / mom_mdata["Azres"]
         )
         # Unravel azimuth
         azimuth[azimuth > 360] -= 360
@@ -323,7 +322,7 @@ class DataMetStore(AbstractDataStore):
                 for x in range(azimuth.shape[0] + 1)
             ]
         )
-        diff = np.diff(raytimes) / 2.0
+        diff = np.diff(raytimes) // 2.0
         rtime = raytimes[:-1] + diff
 
         timestr = scan_mdata["dt_acq"]
