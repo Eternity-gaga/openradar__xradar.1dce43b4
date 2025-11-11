@@ -375,13 +375,11 @@ def _ipol_time(da, dim0, a1gate=0, direction=1):
 
     # special handling for wrap-around angles
     angles = da_sel[dim0].values
+    # prepare azimuth array for interpolation
+    angles = da_sel[dim0].diff(dim0).cumsum(dim0).pad({dim0: (1, 0)}, constant_values=0)
     # a1gate should normally only be set for PPI,
     if a1gate > 0:
         angles[-a1gate:] += 360
-    da_sel = da_sel.assign_coords({dim0: angles})
-
-    # prepare azimuth array for interpolation
-    angles = da_sel[dim0].diff(dim0).cumsum(dim0).pad({dim0: (1, 0)}, constant_values=0)
     da_sel = da_sel.assign_coords({dim0: angles * direction})
 
     # apply original order for interpolation, get angles
