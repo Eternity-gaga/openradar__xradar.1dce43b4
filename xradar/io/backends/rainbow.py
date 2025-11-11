@@ -540,7 +540,6 @@ class RainbowFile(RainbowFileBase):
 
     def get_blob(self, blobid, slc):
         self._fh.seek(0)
-        blob = next(filter(lambda x: int(x["@blobid"]) == blobid, self._blobs[slc]))
         if blob.get("data", False) is False:
             data = get_rb_blob_from_string(self._fh, blob)
             # azimuth
@@ -553,7 +552,6 @@ class RainbowFile(RainbowFileBase):
                 # todo: correctly decode elevation angles
                 #   elevation can decode negative values
                 data = data * 360.0 / 2 ** float(blob["@depth"])
-            blob["data"] = data
 
 
 class RainbowArrayWrapper(BackendArray):
