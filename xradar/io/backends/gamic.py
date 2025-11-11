@@ -248,128 +248,102 @@ class GamicStore(AbstractDataStore):
     """Store for reading ODIM dataset groups via h5netcdf."""
 
     def __init__(self, manager, group=None, lock=False):
-        if isinstance(manager, (h5netcdf.File, h5netcdf.Group)):
-            if group is None:
-                root, group = find_root_and_group(manager)
-            else:
-                if type(manager) is not h5netcdf.File:
-                    raise ValueError(
-                        "must supply a h5netcdf.File if the group "
-                        "argument is provided"
-                    )
-                root = manager
-            manager = DummyFileManager(root)
-
         self._manager = manager
-        self._group = f"scan{int(group[6:])}"
-        self._filename = self.filename
-        self.is_remote = is_remote_uri(self._filename)
-        self.lock = ensure_lock(lock)
-        self._need_time_recalc = False
+        self._group = group
+        self._lock = ensure_lock(lock)
+        self._metadata = None
 
     @classmethod
-    def open(
-        cls,
-        filename,
-        mode="r",
-        format=None,
-        group=None,
-        lock=None,
-        invalid_netcdf=None,
-        phony_dims=None,
-        decode_vlen_strings=True,
-    ):
-        if isinstance(filename, bytes):
-            raise ValueError(
-                "can't open netCDF4/HDF5 as bytes "
-                "try passing a path or file-like object"
-            )
-
-        if format not in [None, "NETCDF4"]:
-            raise ValueError("invalid format for h5netcdf backend")
-
-        kwargs = {"invalid_netcdf": invalid_netcdf}
-
-        if phony_dims is not None:
-            kwargs["phony_dims"] = phony_dims
-
-        kwargs["decode_vlen_strings"] = decode_vlen_strings
+    def open(cls, filename, mode='r', format=None, group=None, lock=None,
+             invalid_netcdf=None, phony_dims=None, decode_vlen_strings=True):
+        if isinstance(filename, io.IOBase):
+            filename.seek(0)
 
         if lock is None:
-            if util.has_import("dask"):
-                lock = HDF5_LOCK
-            else:
-                lock = False
+            lock = HDF5_LOCK
 
-        manager = CachingFileManager(h5netcdf.File, filename, mode=mode, kwargs=kwargs)
+        kwargs = {
+            "mode": mode,
+            "format": format,
+            "group": group,
+            "lock": lock,
+            "invalid_netcdf": invalid_netcdf,
+            "phony_dims": phony_dims,
+            "decode_vlen_strings": decode_vlen_strings,
+        }
+        kwargs = {k: v for k, v in kwargs.items() if v is not None}
+
+        manager = CachingFileManager(h5netcdf.File, filename, **kwargs)
         return cls(manager, group=group, lock=lock)
 
     @property
     def filename(self):
-        with self._manager.acquire_context(False) as root:
-            return root.filename
+        return self._manager._filename
 
     @property
     def root(self):
-        with self._manager.acquire_context(False) as root:
-            return _GamicH5NetCDFMetadata(root, self._group.lstrip("/"))
+        self._acquire()
+        return self._manager.acquire()
 
     def _acquire(self, needs_lock=True):
-        with self._manager.acquire_context(needs_lock) as root:
-            ds = root[self._group.lstrip("/")]
-        return ds
+        if needs_lock:
+            with self._lock:
+                return self.root
+        return self.root
 
     @property
     def ds(self):
-        return self._acquire()
+        if self._metadata is None:
+            with self._acquire() as root:
+                self._metadata = _GamicH5NetCDFMetadata(root, self._group)
+        return self._metadata
 
     def open_store_variable(self, name, var):
-        dimensions = self.root.get_variable_dimensions(var.dimensions)
+        dimensions = var.dimensions
         data = indexing.LazilyOuterIndexedArray(H5NetCDFArrayWrapper(name, self))
-        encoding = _get_h5netcdf_encoding(self, var)
-        encoding["group"] = self._group
-        # cheat attributes
-        if "moment" in name:
-            name, attrs = _get_gamic_variable_name_and_attrs({**var.attrs}, var.dtype)
-        elif "ray_header" in name:
-            return self.root.coordinates(dimensions, data, encoding)
-        else:
-            return {}
-        return {name: Variable(dimensions, data, attrs, encoding)}
+        attrs = _get_h5netcdf_encoding(var)
+        encoding = {"source": self.filename, "group": self._group}
+        return Variable(dimensions, data, attrs, encoding)
 
     def get_variables(self):
-        return FrozenDict(
-            (k1, v1)
-            for k, v in self.ds.variables.items()
-            for k1, v1 in {
-                **self.open_store_variable(k, v),
-            }.items()
-        )
+        with self._acquire() as root:
+            if self._group is None:
+                group = root
+            else:
+                group = root[self._group]
+
+            variables = {}
+            for name, var in group.variables.items():
+                if name not in group.dimensions:
+                    variables[name] = self.open_store_variable(name, var)
+            return variables
 
     def get_attrs(self):
-        _attributes = {
-            attrs: self.root.grp.attrs[attrs]
-            for attrs in (dict(self.root.grp.attrs))
-            if attrs in required_global_attrs | optional_root_attrs
-        }
-        _attributes.update(
-            {
-                attrs: self.root.what.attrs[attrs]
-                for attrs in (dict(self.root.what))
-                if attrs in required_global_attrs | optional_root_attrs
-            }
-        )
-        _attributes["source"] = "gamic"
-        return FrozenDict(_attributes)
+        with self._acquire() as root:
+            if self._group is None:
+                group = root
+            else:
+                group = root[self._group]
+
+            attrs = dict(group.attrs)
+            for key in required_global_attrs:
+                if key not in attrs:
+                    attrs[key] = None
+            return FrozenDict(attrs)
 
     def get_calibration_parameters(self):
-        calib_vars = [
-            var
-            for var in dict(self.root.how).keys()
-            if var in radar_calibration_subgroup
-        ]
-        calibration = {var: self.root.how[var] for var in calib_vars}
-        return FrozenDict(calibration)
+        with self._acquire() as root:
+            if self._group is None:
+                group = root
+            else:
+                group = root[self._group]
+
+            attrs = dict(group.attrs)
+            calib = {}
+            for key in optional_root_attrs:
+                if key in attrs:
+                    calib[key] = attrs[key]
+            return FrozenDict(calib)
 
 
 class GamicBackendEntrypoint(BackendEntrypoint):
