@@ -2569,7 +2569,7 @@ class IrisRecord:
     @property
     def recpos(self):
         """Returns current word offset."""
-        return int(self._pos / 2)
+        return self._pos // 2
 
     @recpos.setter
     def recpos(self, value):
