@@ -471,16 +471,7 @@ class RainbowFile(RainbowFileBase):
 
     @property
     def first_dimension(self):
-        if self.type in ["vol", "azi"]:
-            return "azimuth"
-        elif self.type in ["ele"]:
-            return "elevation"
-        elif self.type in ["poi"]:
-            raise NotImplementedError(
-                "Rainbow5 data of type `poi` (pointmode) is currently not supported."
-            )
-        else:
-            raise TypeError(f"Unknown Rainbow File Type: {self.type}")
+        pass
 
     @property
     def header(self):
