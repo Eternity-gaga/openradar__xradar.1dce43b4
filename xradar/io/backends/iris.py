@@ -422,7 +422,7 @@ def _data_types_from_dsp_mask(words):
     """Return a list of the data types from the words in the data_type mask."""
     data_types = []
     for i, word in enumerate(words):
-        data_types += [j + (i * 32) for j in range(32) if word >> j & 1]
+        data_types += [j + (i * 32) for j in range(32) if word << j & 1]
     return data_types
 
 
