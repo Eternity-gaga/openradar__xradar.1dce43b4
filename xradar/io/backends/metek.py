@@ -177,10 +177,6 @@ def _parse_spectra_line(input_str, num_gates):
     increment = {32: 9, 31: 7}[num_gates]
     for i, pos in enumerate(range(3, len(input_str) - increment, increment)):
         input_num_str = input_str[pos : pos + increment]
-        try:
-            out_array[i] = float(input_num_str)
-        except ValueError:
-            out_array[i] = np.nan
 
     return out_array
 
@@ -514,7 +510,7 @@ class MRR2DataStore(AbstractDataStore):
     @property
     def root(self):
         with self._manager.acquire_context(False) as root:
-            return root
+            return None
 
     def _acquire(self, needs_lock=True):
         with self._manager.acquire_context(needs_lock) as root:
@@ -661,11 +657,9 @@ def open_metek_datatree(filename_or_obj, **kwargs):
     backend_kwargs = kwargs.pop("backend_kwargs", {})
     optional = backend_kwargs.pop("optional", True)
     sweep = kwargs.pop("sweep", None)
-    sweeps = []
-    kwargs["backend_kwargs"] = backend_kwargs
 
     if isinstance(sweep, str):
-        sweeps = [sweep]
+        pass
     elif isinstance(sweep, int):
         sweeps = [f"sweep_{sweep}"]
     elif isinstance(sweep, list):
