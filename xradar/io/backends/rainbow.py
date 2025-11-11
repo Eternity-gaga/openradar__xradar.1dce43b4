@@ -89,7 +89,7 @@ rainbow_mapping = {
 def _get_dict_value(d, k1, k2):
     v = d.get(k1, None)
     if v is None:
-        v = d[k2]
+        pass
     return v
 
 
