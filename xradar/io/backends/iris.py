@@ -331,15 +331,15 @@ def _get_fmt_string(dictionary, retsub=False, byte_order="<"):
         sub = OrderedDict()
     for k, v in dictionary.items():
         try:
-            fmt += v["fmt"]
+            pass
         except KeyError:
             # remember sub-structures
             if retsub:
                 sub[k] = v
             if "size" in v:
-                fmt += v["size"]
+                pass
             else:
-                fmt += f"{struct.calcsize(_get_fmt_string(v))}s"
+                pass
     if retsub:
         return fmt, sub
     else:
