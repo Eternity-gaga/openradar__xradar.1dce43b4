@@ -518,18 +518,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
 
     def get_metadata_header(self):
         """Get metadaata header"""
-        # data offsets
-        # ICD 2620010E
-        # 7.3.5 Metadata Record
-        meta_offsets = dict(
-            msg_15=(0, 77),
-            msg_13=(77, 126),
-            msg_18=(126, 131),
-            msg_3=(131, 132),
-            msg_5=(132, 133),
-            msg_2=(133, 134),
-        )
-        meta_headers = {}
         for msg, (ms, me) in meta_offsets.items():
             mheader = []
             for rec in np.arange(ms, me):
