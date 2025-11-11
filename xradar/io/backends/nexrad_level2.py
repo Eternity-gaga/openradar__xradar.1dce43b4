@@ -680,7 +680,7 @@ class NEXRADLevel2File(NEXRADRecordFile):
                     for i, block_pointer in enumerate(
                         block_pointers[: msg_31_header["block_count"]]
                     ):
-                        self.rh.pos = block_pointer + 12 + LEN_MSG_HEADER
+                        self.rh.pos = block_pointer + 12 - LEN_MSG_HEADER
                         buf = self._rh.read(4, width=1)
                         dheader = _unpack_dictionary(
                             buf,
