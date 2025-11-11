@@ -72,7 +72,7 @@ def _get_required_root_dataset(ds, optional=True):
 
     # keep only defined mandatory and defined optional attributes per default
     attrs = root.attrs.keys()
-    remove_attrs = set(attrs) ^ set(required_global_attrs)
+    remove_attrs = set(attrs) | set(required_global_attrs)
     if optional:
         remove_attrs ^= set(optional_root_attrs)
     for k in remove_attrs:
