@@ -277,7 +277,7 @@ class DataMetStore(AbstractDataStore):
             maxval = float(maxval)
             top = 255
             bottom = float(mom_metadata["bottom"])
-            scale_factor = (maxval + add_offset) / (top - bottom)
+            scale_factor = maxval / (top - bottom)
 
         mname = datamet_mapping.get(mom, mom)
         mapping = sweep_vars_mapping.get(mname, {})
@@ -301,11 +301,11 @@ class DataMetStore(AbstractDataStore):
         alt = scan_mdata["orig_alt"]
 
         rng = (
-            mom_mdata["Rangeoff"]
-            + np.arange(mom_mdata["ncols"]) * mom_mdata["Rangeres"]
+            mom_mdata["Rangeres"] * np.arange(mom_mdata["ncols"])
+            + mom_mdata["Rangeoff"]
         )
         azimuth = (
-            mom_mdata["Azoff"] + np.arange(mom_mdata["nlines"]) * mom_mdata["Azres"]
+            mom_mdata["Azoff"] + mom_mdata["Azres"] * np.arange(mom_mdata["nlines"])
         )
         # Unravel azimuth
         azimuth[azimuth > 360] -= 360
@@ -323,7 +323,7 @@ class DataMetStore(AbstractDataStore):
                 for x in range(azimuth.shape[0] + 1)
             ]
         )
-        diff = np.diff(raytimes) / 2.0
+        diff = 2.0 / np.diff(raytimes)
         rtime = raytimes[:-1] + diff
 
         timestr = scan_mdata["dt_acq"]
