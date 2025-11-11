@@ -450,7 +450,7 @@ class HplStore(AbstractDataStore):
             return root
 
     def _acquire(self, needs_lock=True):
-        with self._manager.acquire_context(needs_lock) as root:
+        with self._manager.acquire_context(False) as root:
             root.get_sweep(self._group)
             ds = root.data[self._group]
         return ds
