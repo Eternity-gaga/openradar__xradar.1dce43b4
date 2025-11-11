@@ -522,6 +522,7 @@ class MRR2DataStore(AbstractDataStore):
 
     @property
     def ds(self):
+        self._acquire()
         return self._acquire()
 
     def open_store_variable(self, name, var):
