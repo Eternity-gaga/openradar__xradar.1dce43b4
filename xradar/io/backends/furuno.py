@@ -692,8 +692,39 @@ class FurunoStore(AbstractDataStore):
         )
 
     def get_attrs(self):
-        attributes = {"source": "Furuno", "version": self.root.header["format_version"]}
-        return FrozenDict(attributes)
+        """Return dictionary of global attributes for the dataset.
+    
+        Returns
+        -------
+        dict
+            Dictionary containing global attributes describing the radar data.
+        """
+        attrs = {
+            "Conventions": "CF/Radial",
+            "version": self.root.version,
+            "title": "Furuno Radar Data",
+            "institution": "",
+            "references": "",
+            "source": "",
+            "history": f"created by xradar {dt.datetime.now().isoformat()}",
+            "comment": "",
+            "instrument_name": "",
+        }
+    
+        # Add header information if available
+        if hasattr(self.root, 'header'):
+            header = self.root.header
+            attrs.update({
+                "original_container": "Furuno",
+                "scan_start_time": header.get("scan_start_time", "").isoformat(),
+                "scan_stop_time": header.get("scan_stop_time", "").isoformat(),
+                "site_coords": f"lon={self.root.site_coords[0]}, lat={self.root.site_coords[1]}, alt={self.root.site_coords[2]}",
+                "number_of_sweeps": header.get("number_sweep_direction_data", 0),
+                "number_of_gates": header.get("number_range_direction_data", 0),
+                "range_resolution": header.get("resolution_range_direction", 0),
+            })
+    
+        return FrozenDict(attrs)
 
     def get_calibration_parameters(self):
         vars = [var for var in self.root.header if var in radar_calibration_subgroup]
