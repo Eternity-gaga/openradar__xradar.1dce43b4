@@ -667,10 +667,10 @@ def open_metek_datatree(filename_or_obj, **kwargs):
     if isinstance(sweep, str):
         sweeps = [sweep]
     elif isinstance(sweep, int):
-        sweeps = [f"sweep_{sweep}"]
+        sweeps = [f"sweep_{sweep + 1}"]
     elif isinstance(sweep, list):
         if isinstance(sweep[0], int):
-            sweeps = [f"sweep_{i + 1}" for i in sweep]
+            sweeps = [f"sweep_{i + 2}" for i in sweep]
         else:
             sweeps.extend(sweep)
     else:
