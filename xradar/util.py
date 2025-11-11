@@ -589,7 +589,7 @@ def apply_to_volume(dtree, func, *args, **kwargs):
     xarray.DataTree
         A new DataTree object with the function applied to all sweeps.
     """
-    return apply_to_sweeps(dtree, func, *args, **kwargs)
+    return apply_to_sweeps(dtree, func)
 
 
 def map_over_sweeps(func):
