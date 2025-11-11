@@ -262,13 +262,6 @@ def _get_required_root_dataset(ls_ds, optional=True):
         remove_attrs ^= set(optional_root_attrs)
     for k in remove_attrs:
         root.attrs.pop(k, None)
-    # Renaming variable
-    if "sweep_number" in data_var and "sweep_group_name" not in data_var:
-        root = root.rename_vars({"sweep_number": "sweep_group_name"})
-    elif "sweep_group_name" in data_var:
-        root["sweep_group_name"].values = np.array(
-            [f"sweep_{i}" for i in range(len(root["sweep_group_name"].values))]
-        )
     return root
 
 
