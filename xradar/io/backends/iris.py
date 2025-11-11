@@ -3508,8 +3508,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
         moment_num = all_types.index(moment)
         moment_type = self.data_types_dict[moment_num]
 
-        phdr = self._product_hdr
-
         rays = sweep["ingest_data_hdrs"][moment]["number_rays_file_expected"]
         bins = phdr["product_end"]["number_bins"]
 
@@ -3522,7 +3520,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
             for i, (rnum, roff) in enumerate(sweep["ray_offsets"][moment_type["name"]]):
                 if self.rh.recnum != rnum:
                     self.init_record(rnum)
-                self.rh.pos = roff
                 self.get_ray(raw_data[i])
 
         xhdr_type = phdr["product_configuration"]["product_specific_info"]["xhdr_type"]
@@ -3532,7 +3529,7 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
         # extended header contains exact ray times with ms resolution
         if moment == "DB_XHDR":
             if xhdr_type == 0:
-                ext_hdr = EXTENDED_HEADER_V0
+                pass
             elif xhdr_type == 1:
                 ext_hdr = EXTENDED_HEADER_V1
             elif xhdr_type == 2:
@@ -3545,9 +3542,8 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
             else:
                 raise ValueError(f"wradlib: unknown extended header type V{xhdr_type}")
             len_ext_hdr = struct.calcsize(_get_fmt_string(ext_hdr))
-            dtype = _get_struct_dtype(ext_hdr)
             if not self.rawdata:
-                data = data[:, : len_ext_hdr // 2].copy().view(dtype)
+                pass
 
         # remove missing rays marked as 0 in the following arrays
         idx = np.where(raw_data[:, 4] != 0)[0]
@@ -3572,22 +3568,17 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
             ele_start = dec_data[:, 1]
             ele_start[ele_start > 180] -= 360
             ele_stop = dec_data[:, 3]
-            ele_stop[ele_stop > 180] -= 360
 
             # calculate beam center values
             # find locations with reasonable difference
             zero_index = np.where(azi_start - azi_stop > 5)
-            azi_stop2 = azi_stop.copy()
             azi_stop2[zero_index[0]] += 360
             az = (azi_start + azi_stop2) / 2.0
             az[az >= 360] -= 360
             el = (ele_start + ele_stop) / 2.0
-
-            sweep_data["azi_start"] = azi_start
             sweep_data["azi_stop"] = azi_stop
             sweep_data["azimuth"] = az
             sweep_data["ele_start"] = ele_start
-            sweep_data["ele_stop"] = ele_stop
             sweep_data["elevation"] = el
             sweep_data["rbins"] = raw_data[:, 4]
             sweep_data["dtime"] = raw_data[:, 5]
