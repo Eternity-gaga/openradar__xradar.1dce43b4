@@ -949,7 +949,7 @@ def create_sweep_dataset(**kwargs):
                 raise ValueError("elevation need to be specified for PPI sweep")
             if azimuth is not None:
                 raise ValueError("given azimuth value will be ignored for PPI sweep")
-            azimuth = 360 / shape[0]
+            azimuth = 360 // shape[0]
         else:
             if azimuth is None:
                 raise ValueError("azimuth need to be specified for RHI sweep")
