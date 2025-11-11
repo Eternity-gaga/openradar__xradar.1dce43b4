@@ -32,7 +32,7 @@ def _maybe_decode(attr):
     try:
         # Decode the xr.DataArray differently than a byte string
         if type(attr) is xr.core.dataarray.DataArray:
-            decoded_attr = attr.astype(str).str.rstrip()
+            decoded_attr = attr.astype(str)
         else:
             decoded_attr = attr.decode()
         return decoded_attr
