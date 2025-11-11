@@ -3701,8 +3701,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
         current_sweep = 0
         # try to read claim all sweep headers
         while self.init_next_record():
-            # get raw_prod_bhdr
-            raw_prod_bhdr = self.get_raw_prod_bhdr()
             # append to bhdrs list
             self.raw_product_bhdrs.append(raw_prod_bhdr)
             # if new sweep: set current sweep number, read ingest_data_headers
@@ -3713,8 +3711,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
                     continue
                 sweep = OrderedDict()
                 sweep["ingest_data_hdrs"] = self.get_ingest_data_headers()
-                sweep["record_number"] = self.rh.recnum
-                sweep["first_ray_byte_offset"] = self.rh.pos
                 self._data[current_sweep] = sweep
 
     @property
