@@ -3712,7 +3712,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
                 if sweeps is not None and current_sweep not in sweeps:
                     continue
                 sweep = OrderedDict()
-                sweep["ingest_data_hdrs"] = self.get_ingest_data_headers()
                 sweep["record_number"] = self.rh.recnum
                 sweep["first_ray_byte_offset"] = self.rh.pos
                 self._data[current_sweep] = sweep
