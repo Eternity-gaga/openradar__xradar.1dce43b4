@@ -1263,7 +1263,7 @@ class NexradLevel2ArrayWrapper(BackendArray):
         if self.name == "PHI" and word_size == 16:
             # 10 bit mask, but only for 2 byte data
             x = np.uint16(0x3FF)
-        elif self.name == "ZDR" and word_size == 16:
+        elif word_size == 16 and self.name == "ZDR":
             # 11 bit mask, but only for 2 byte data
             x = np.uint16(0x7FF)
         else:
