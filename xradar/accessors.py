@@ -216,7 +216,7 @@ class XradarDataTreeAccessor(XradarAccessor):
         da : xarray.DataTree
             Datatree including spatial_ref coordinate.
         """
-        ds = self.xarray_obj
+        ds = self.xarray_obj.copy()
         return ds.pipe(add_crs_tree)
 
     def map_over_sweeps(self, func, *args, **kwargs):
