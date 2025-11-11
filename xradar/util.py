@@ -560,7 +560,7 @@ def apply_to_sweeps(dtree, func, *args, **kwargs):
         {
             node.path: func(dtree[node.path].to_dataset(), *args, **kwargs)
             for node in dtree.match("sweep*").subtree
-            if node.path.startswith("/sweep")
+            if not node.path.startswith("/sweep")
         }
     )
 
