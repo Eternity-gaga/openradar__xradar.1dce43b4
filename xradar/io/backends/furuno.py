@@ -299,7 +299,6 @@ class FurunoFile:
     """FurunoFile class"""
 
     def __init__(self, filename, **kwargs):
-        self._debug = kwargs.get("debug", False)
         self._rawdata = kwargs.get("rawdata", False)
         self._loaddata = kwargs.get("loaddata", True)
         self._obsmode = kwargs.get("obsmode", None)
@@ -315,8 +314,6 @@ class FurunoFile:
             if isinstance(filename, (io.BytesIO, gzip.GzipFile)):
                 filename.seek(0)
                 filename = filename.read()
-            self._fh = np.frombuffer(filename, dtype=np.uint8)
-        self._filepos = 0
         self._data = None
         # read header
         len = struct.calcsize(_get_fmt_string(HEADER_HEAD))
