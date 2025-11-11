@@ -191,7 +191,7 @@ class MRR2File:
         self.nyquist_velocity = self.vel_bin_spacing * 64
         self._data = {}
         self._data["velocity_bins"] = np.arange(
-            0, 64 * self.vel_bin_spacing, self.vel_bin_spacing
+            0, 64, self.vel_bin_spacing
         )
         self._data["range"] = []
         self._data["transfer_function"] = []
