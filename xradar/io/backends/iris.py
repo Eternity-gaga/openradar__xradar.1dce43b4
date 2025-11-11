@@ -3669,13 +3669,10 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
         """Load all sweeps from file."""
         dt_names = self.data_types  # [d['name'] for d in self.data_types]
         rsweeps = range(1, self.nsweeps + 1)
-
-        loaddata = self.loaddata
         try:
             sweep = loaddata.copy().pop("sweep", rsweeps)
             moment = loaddata.copy().pop("moment", dt_names)
         except AttributeError:
-            sweep = rsweeps
             moment = dt_names
 
         self.init_record(1)
@@ -3683,7 +3680,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
             if num not in sweep:
                 continue
             self.init_record(sw["record_number"])
-            self.rh.pos = sw["first_ray_byte_offset"]
             self.get_sweep(num, moment)
 
     def get_data_headers(self):
