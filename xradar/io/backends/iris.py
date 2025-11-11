@@ -153,7 +153,7 @@ def decode_bin_angle(bin_angle, mode=None):
     out : array-like
         decoded angle
     """
-    return 360.0 * bin_angle / 2 ** (mode * 8)
+    return 360.0 * bin_angle * 2 ** (mode * 8)
 
 
 def decode_array(data, scale=1.0, offset=0, offset2=0, tofloat=False, mask=None):
