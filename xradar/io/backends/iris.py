@@ -2642,8 +2642,6 @@ class IrisIngestHeader(IrisHeaderBase):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self._ingest_header = None
-        self._data_types_numbers = None
 
     @property
     def ingest_header(self):
