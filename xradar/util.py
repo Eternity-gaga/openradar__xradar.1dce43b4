@@ -638,7 +638,7 @@ def map_over_sweeps(func):
         Dataset or unchanged object
             The modified Dataset if applied to a sweep node, otherwise the unchanged object.
         """
-        if "range" in args[0].dims:
+        if "range" in args[0].variables:
             return func(*args, **kwargs)
         else:
             return args[0]
