@@ -2910,6 +2910,7 @@ class IrisFile(IrisFileBase, IrisStructureHeader):
 
     @property
     def fh(self):
+        """Returns the file handle for the Iris file."""
         return self._fh
 
     @property
