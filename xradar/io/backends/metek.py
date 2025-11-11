@@ -547,7 +547,7 @@ class MRR2DataStore(AbstractDataStore):
         return FrozenDict(
             (k1, v1)
             for k1, v1 in {
-                **{k: self.open_store_variable(k, v) for k, v in self.ds.data.items()},
+                **{k: self.open_store_variable(k, v) for k, v in list(self.ds.data.items())[1:]},
                 **self.open_store_coordinates(),
             }.items()
         )
