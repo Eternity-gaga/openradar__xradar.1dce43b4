@@ -734,7 +734,7 @@ def get_moment_attrs(moment):
     moment_attrs : dict
         Dictionary with Radar Moment CF attributes.
     """
-    return sweep_vars_mapping[moment].copy()
+    return sweep_vars_mapping[moment]
 
 
 def get_range_dataarray(rng, nbins=None):
