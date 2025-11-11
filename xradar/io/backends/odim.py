@@ -483,44 +483,34 @@ class H5NetCDFArrayWrapper(BackendArray):
 
     adapted from https://github.com/pydata/xarray/
     """
-
-    __slots__ = ("datastore", "dtype", "shape", "variable_name")
+    __slots__ = 'datastore', 'dtype', 'shape', 'variable_name'
 
     def __init__(self, variable_name, datastore):
         self.datastore = datastore
         self.variable_name = variable_name
-
-        array = self.get_array()
+        
+        array = self.get_array(needs_lock=False)
         self.shape = array.shape
-
-        dtype = array.dtype
-        if dtype is str:
-            # use object dtype because that's the only way in numpy to
-            # represent variable length strings; it also prevents automatic
-            # string concatenation via conventions.decode_cf_variable
-            dtype = np.dtype("O")
-        self.dtype = dtype
+        self.dtype = array.dtype
 
     def __setitem__(self, key, value):
         with self.datastore.lock:
-            data = self.get_array(needs_lock=False)
-            data[key] = value
-            if self.datastore.autoclose:
-                self.datastore.close(needs_lock=False)
+            array = self.get_array(needs_lock=False)
+            array[key] = value
 
     def get_array(self, needs_lock=True):
         ds = self.datastore._acquire(needs_lock)
-        return ds.variables[self.variable_name]
+        return ds[self.variable_name]
 
     def __getitem__(self, key):
         return indexing.explicit_indexing_adapter(
-            key, self.shape, indexing.IndexingSupport.OUTER_1VECTOR, self._getitem
+            key,
+            self.shape,
+            indexing.IndexingSupport.BASIC,
+            self._getitem,
         )
 
     def _getitem(self, key):
-        # h5py requires using lists for fancy indexing:
-        # https://github.com/h5py/h5py/issues/992
-        key = tuple(list(k) if isinstance(k, np.ndarray) else k for k in key)
         with self.datastore.lock:
             array = self.get_array(needs_lock=False)
             return array[key]
