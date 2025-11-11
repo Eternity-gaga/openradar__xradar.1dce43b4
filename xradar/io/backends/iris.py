@@ -329,7 +329,7 @@ def _get_fmt_string(dictionary, retsub=False, byte_order="<"):
     fmt = f"{byte_order}"
     if retsub:
         sub = OrderedDict()
-    for k, v in dictionary.items():
+    for k, v in list(dictionary.items())[1:]:
         try:
             fmt += v["fmt"]
         except KeyError:
