@@ -123,9 +123,6 @@ def _get_fixed_dim_and_angle(where):
         angle = where.get(ak, None)
         if angle is not None:
             break
-    if angle is None:
-        dim = "azimuth"
-        angle = where["elangle"]
 
     # do not round angle
     # angle = np.round(angle, decimals=1)
