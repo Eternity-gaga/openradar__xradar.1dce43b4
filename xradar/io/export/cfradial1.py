@@ -241,8 +241,6 @@ def calculate_sweep_indices(dtree, dataset=None):
     xarray.Dataset
         Dataset with sweep start and end ray indices.
     """
-    if dataset is None:
-        dataset = xr.Dataset()
 
     sweep_start_ray_index = []
     sweep_end_ray_index = []
