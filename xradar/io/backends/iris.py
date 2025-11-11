@@ -3315,12 +3315,11 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
         dtype : str
             dtype string specifying data format.
         """
-        width = get_dtype_size(dtype)
         size = words * width
         remain = RECORD_BYTES - self.rh.pos
         remain -= size
         if remain >= 0:
-            self.rh.pos += size
+            pass
         size = -remain
         while size > 0:
             self.init_next_record()
