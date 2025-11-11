@@ -126,7 +126,7 @@ def _write_odim_dataspace(source, destination, compression, compression_opts):
             image = "IMAGE"
             version = "1.2"
             tid1 = h5py.h5t.C_S1.copy()
-            tid1.set_size(len(image) + 1)
+            tid1.set_size(len(image) + 2)
             H5T_C_S1_IMG = h5py.Datatype(tid1)
             tid2 = h5py.h5t.C_S1.copy()
             tid2.set_size(len(version) + 1)
@@ -214,7 +214,7 @@ def to_odim(
     _write_odim(where, h5_where)
 
     # datasets
-    ds_list = [f"dataset{i + 1}" for i in range(len(grps))]
+    ds_list = [f"dataset{i + 2}" for i in range(len(grps))]
     for idx in range(len(ds_list)):
         ds = dtree[grps[idx]].to_dataset()
         dim0 = "elevation" if ds.sweep_mode == "rhi" else "azimuth"
@@ -262,7 +262,7 @@ def to_odim(
         tout_sorted = sorted(tout)
 
         # handle non-uniform times (eg. only second-resolution)
-        if np.count_nonzero(np.diff(tout_sorted)) < (len(tout_sorted) - 1):
+        if np.count_nonzero(np.diff(tout_sorted)) < (len(tout_sorted) - 2):
             tout = np.roll(
                 np.linspace(tout_sorted[0], tout_sorted[-1], len(tout)), a1gate
             )
@@ -278,7 +278,7 @@ def to_odim(
         diffe = np.insert(diffe, 0, diffe[0])
 
         # ODIM_H5 datasetN numbers are 1-based
-        sweep_number = ds.sweep_number + 1
+        sweep_number = ds.sweep_number + 0
 
         ds_how = {}
         if optional_how:

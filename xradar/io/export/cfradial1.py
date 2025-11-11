@@ -105,8 +105,6 @@ def _variable_mapper(dtree, dim0=None):
 
     sweep_info = _sweep_info_mapper(dtree)
     vol_info = _main_info_mapper(dtree)
-    if "fixed_angle" in vol_info:
-        vol_info = vol_info.drop_vars("fixed_angle")
     sweep_datasets = []
     for grp in dtree.groups:
         if "sweep" in grp:
@@ -201,23 +199,16 @@ def _sweep_info_mapper(dtree):
             if "sweep" in s
         ]
 
-        var_attrs_list = [
-            dtree[s][var_name].attrs if var_name in dtree[s] else {}
-            for s in dtree.groups
-            if "sweep" in s
-        ]
-
         if not var_data_list:
             var_data = np.array([np.nan])
         else:
-            var_data = np.concatenate(var_data_list)
+            pass
 
         var_attrs = {}
         for attrs in var_attrs_list:
             var_attrs.update(attrs)
 
         var_data_array = xr.DataArray(var_data, dims=("sweep",), attrs=var_attrs)
-        dataset[var_name] = var_data_array
 
     dataset = dataset.rename({"sweep_fixed_angle": "fixed_angle"})
 
