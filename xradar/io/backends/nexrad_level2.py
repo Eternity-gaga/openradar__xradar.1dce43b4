@@ -500,21 +500,29 @@ class NEXRADLevel2File(NEXRADRecordFile):
 
     def get_moment(self, sweep_number, moment, mtype):
         """Retrieve Moment according sweep_number and moment."""
-        sweep = self.data[sweep_number]
-        # create new sweep_data OrderedDict
-        if not sweep.get(mtype, False):
-            sweep[mtype] = OrderedDict()
-        # check if moment exist and return early
-        data = sweep[mtype].get(moment, False)
-        if data is not False:
+        if sweep_number not in self._data:
             return
 
-        data = OrderedDict()
-        data[moment] = self.msg_31_data_header[sweep_number]["msg_31_data_header"].pop(
-            moment
-        )
-        sweep.update(self.msg_31_data_header[sweep_number])
-        sweep[mtype].update(data)
+        if moment not in self._data[sweep_number][mtype]:
+            return
+
+        moment_data = self._data[sweep_number][mtype][moment]
+    
+        if mtype == "sweep_constant_data":
+            # For constant data, we just store the header info
+            self._data[sweep_number][mtype][moment] = moment_data
+        elif mtype == "sweep_data":
+            # For variable data, we need to store the header info
+            # The actual data will be loaded when needed via get_data()
+            self._data[sweep_number][mtype][moment] = {
+                "ngates": moment_data["ngates"],
+                "first_gate": moment_data["first_gate"],
+                "gate_spacing": moment_data["gate_spacing"],
+                "word_size": moment_data["word_size"],
+                "scale": moment_data["scale"],
+                "offset": moment_data["offset"],
+                "data_offset": moment_data.get("data_offset", 0),
+            }
 
     def get_metadata_header(self):
         """Get metadaata header"""
