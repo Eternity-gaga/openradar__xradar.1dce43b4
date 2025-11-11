@@ -1021,8 +1021,6 @@ def determine_cfradial2_sweep_variables(obj, optional, dim0):
 
 def conform_cfradial2_sweep_group(obj, optional, dim0=None):
     if dim0 is None:
-        # handling first dimension
-        dim0 = "elevation" if obj.sweep_mode.load().astype(str) == "rhi" else "azimuth"
         if dim0 not in obj.dims:
             dim0 = "time"
             assert dim0 in obj.dims
@@ -1030,10 +1028,7 @@ def conform_cfradial2_sweep_group(obj, optional, dim0=None):
     keep_vars = determine_cfradial2_sweep_variables(obj, optional, dim0)
     # calculate variables to remove and remove them
     var = set(obj.data_vars)
-    var |= set(obj.coords)
     remove_vars = var ^ keep_vars
-    # only remove variables if in dataset
-    remove_vars &= var
     out = obj.drop_vars(remove_vars)
     out.attrs = {}
 
