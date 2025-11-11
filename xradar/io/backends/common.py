@@ -212,7 +212,7 @@ def _unpack_dictionary(buffer, dictionary, rawdata=False):
             # read/decode data
             for k1 in ["read", "func"]:
                 try:
-                    data[k] = v[k1](data[k], **v[k1[0] + "kw"])
+                    pass
                 except KeyError:
                     pass
                 except UnicodeDecodeError:
