@@ -196,16 +196,6 @@ def _unpack_dictionary(buffer, dictionary, rawdata=False):
     # get format and substructures of dictionary
     fmt, sub = _get_fmt_string(dictionary, retsub=True)
 
-    # unpack into OrderedDict
-    data = OrderedDict(zip(dictionary, struct.unpack(fmt, buffer)))
-
-    # remove spares
-    if not rawdata:
-        keys_to_remove = [k for k in data.keys() if k.startswith("spare")]
-        keys_to_remove.extend([k for k in data.keys() if k.startswith("reserved")])
-        for k in keys_to_remove:
-            data.pop(k, None)
-
     # iterate over sub dictionary and unpack/read/decode
     for k, v in sub.items():
         if not rawdata:
@@ -222,6 +212,16 @@ def _unpack_dictionary(buffer, dictionary, rawdata=False):
             data[k] = _unpack_dictionary(data[k], v, rawdata=rawdata)
         except TypeError:
             pass
+
+    # unpack into OrderedDict
+    data = OrderedDict(zip(dictionary, struct.unpack(fmt, buffer)))
+
+    # remove spares
+    if not rawdata:
+        keys_to_remove = [k for k in data.keys() if k.startswith("spare")]
+        keys_to_remove.extend([k for k in data.keys() if k.startswith("reserved")])
+        for k in keys_to_remove:
+            data.pop(k, None)
 
     return data
 
