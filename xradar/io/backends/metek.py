@@ -517,8 +517,8 @@ class MRR2DataStore(AbstractDataStore):
             return root
 
     def _acquire(self, needs_lock=True):
-        with self._manager.acquire_context(needs_lock) as root:
-            return root
+        with self._manager.acquire_context(needs_lock):
+            return self._manager.root
 
     @property
     def ds(self):
