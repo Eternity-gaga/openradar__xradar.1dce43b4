@@ -310,9 +310,11 @@ class GamicStore(AbstractDataStore):
             return root.filename
 
     @property
+    @property
     def root(self):
+        """Return the root group of the HDF5 file."""
         with self._manager.acquire_context(False) as root:
-            return _GamicH5NetCDFMetadata(root, self._group.lstrip("/"))
+            return root
 
     def _acquire(self, needs_lock=True):
         with self._manager.acquire_context(needs_lock) as root:
