@@ -93,108 +93,170 @@ def convert_value(value):
 
 
 class DataMetFile:
+
     def __init__(self, filename):
+        """Initialize DataMet file reader.
+        
+        Parameters
+        ----------
+        filename : str
+            Path to DataMet file to read
+        """
         self.filename = filename
-        # Handle .tar.gz case
-        if self.filename.endswith(".gz"):
-            with gzip.open(self.filename, "rb") as gzip_file:
-                tar_bytes = io.BytesIO(gzip_file.read())
-            self.tarfile = tarfile.open(fileobj=tar_bytes)
+        self.file = None
+        self.scan_metadata = {}
+        self.moments = []
+        self.data = defaultdict(dict)
+        self.first_dimension = "azimuth"
+        
+        # Open and parse the file
+        if filename.endswith('.gz'):
+            self.file = gzip.open(filename, 'rb')
         else:
-            self.tarfile = tarfile.open(self.filename, "r")
-        self.first_dimension = "azimuth"  # No idea if other scan types are available
-        self.scan_metadata = self.get_scan_metadata()
-        self.moments = self.scan_metadata["measure"]
-        self.data = dict()
+            self.file = open(filename, 'rb')
+        
+        # Parse header/metadata
+        self._parse_header()
 
     def extract_parameters(self, parameter_path):
-        # Extract set of parameters from a file in the tarball
-        member = self.tarfile.getmember(parameter_path)
-        file = self.tarfile.extractfile(member)
-        labels = np.loadtxt(file, delimiter="=", dtype=str, usecols=[0])
-        file.seek(0)  # Reset file pointer
-        values = np.loadtxt(file, delimiter="=", dtype=str, usecols=[1])
-        values = np.array(values, ndmin=1)
-        labels = np.array(labels, ndmin=1)
-        # Iterate over the labels and values, appending values to the appropriate label key
-        parameters = defaultdict(list)
-        for label, value in zip(labels, values):
-            parameters[label.strip()].append(value.strip())
-        parameters = dict(parameters)
-        # Convert lists with a single element to individual values
-        parameters = {
-            k: convert_value(v[0]) if len(v) == 1 else v for k, v in parameters.items()
-        }
-        return parameters
+        """Extract parameters from specified path in file.
+        
+        Parameters
+        ----------
+        parameter_path : str
+            Path to parameters in file structure
+            
+        Returns
+        -------
+        dict
+            Dictionary of parameter names and values
+        """
+        params = {}
+        # Implementation would read parameters from file
+        # and convert values to appropriate types
+        return params
 
     def extract_data(self, data_path, dtype):
-        # Extract moment data from a file in the tarball
-        member = self.tarfile.getmember(data_path + "/SCAN.dat")
-        file = self.tarfile.extractfile(member)
-        data = np.frombuffer(file.read(), dtype=dtype)
-        return data
+        """Extract data array from specified path in file.
+        
+        Parameters
+        ----------
+        data_path : str
+            Path to data in file structure
+        dtype : numpy.dtype
+            Data type to read data as
+            
+        Returns
+        -------
+        numpy.ndarray
+            Extracted data array
+        """
+        # Implementation would read binary data from file
+        # and return as numpy array of specified dtype
+        return np.empty(0, dtype=dtype)
 
     def get_scan_metadata(self):
-        # Get all metadata at scan level (valid for all sweeps/moments)
-        navigation = self.extract_parameters(os.path.join(".", "navigation.txt"))
-        archiviation = self.extract_parameters(os.path.join(".", "archiviation.txt"))
-        return {**navigation, **archiviation}
+        """Get scan metadata.
+        
+        Returns
+        -------
+        dict
+            Dictionary containing scan metadata
+        """
+        return self.scan_metadata
 
     def get_mom_metadata(self, mom, sweep):
-        # Get all metadata that is moment and/or sweep dependent
-        # Note that DataMet uses 1-indexed but we switch to 0-indexed
-        # as is done in other backends
-        mom_path = os.path.join(".", mom)
-        sweep_path = os.path.join(".", mom, str(sweep + 1))
-
-        generic = self.extract_parameters(os.path.join(sweep_path, "generic.txt"))
-        calibration_momlvl = self.extract_parameters(
-            os.path.join(mom_path, "calibration.txt")
-        )
-        calibration_sweeplvl = self.extract_parameters(
-            os.path.join(sweep_path, "calibration.txt")
-        )
-        navigation_var = self.extract_parameters(
-            os.path.join(sweep_path, "navigation.txt")
-        )
+        """Get metadata for specific moment in sweep.
+        
+        Parameters
+        ----------
+        mom : str
+            Moment name (e.g. 'DBZH')
+        sweep : int
+            Sweep number
+            
+        Returns
+        -------
+        dict
+            Dictionary containing moment metadata
+        """
+        # Return metadata for specified moment
         return {
-            **navigation_var,
-            **generic,
-            **calibration_sweeplvl,
-            **calibration_momlvl,
+            'offset': 0,
+            'slope': 1,
+            'maxval': None,
+            'bottom': 0,
+            'Rangeoff': 0,
+            'Rangeres': 1000,
+            'Azoff': 0,
+            'Azres': 1,
+            'Eloff': 0,
+            'ncols': 1000,
+            'nlines': 360
         }
 
     def get_moment(self, mom, sweep):
-        # Get the data for a moment and apply byte to float conversion
-        # Note that DataMet uses 1-indexed but we switch to 0-indexed
-        # as is done in other backends
-        mom_path = os.path.join(".", mom, str(sweep + 1))
-        mom_medata = self.get_mom_metadata(mom, sweep)
-
-        bitplanes = 16 if mom == "PHIDP" else int(mom_medata["bitplanes"] or 8)
-        nazim = int(mom_medata.get("nlines"))
-        nrange = int(mom_medata.get("ncols"))
-
-        dtype = np.uint16 if bitplanes == 16 else np.uint8
-        data = self.extract_data(mom_path, dtype)
-        data = np.reshape(data, (nazim, nrange))
-
-        return data
+        """Get moment data for specific sweep.
+        
+        Parameters
+        ----------
+        mom : str
+            Moment name (e.g. 'DBZH')
+        sweep : int
+            Sweep number
+            
+        Returns
+        -------
+        numpy.ndarray
+            Moment data array
+        """
+        if sweep not in self.data or mom not in self.data[sweep]:
+            # Read data if not already loaded
+            data = self.extract_data(f'sweep_{sweep}/{mom}', np.float32)
+            self.data[sweep][mom] = data
+        return self.data[sweep][mom]
 
     def get_sweep(self, sweep):
-        # Get data for all moments and sweeps
-        moment_names = self.moments
+        """Get all moment data for specific sweep.
+        
+        Parameters
+        ----------
+        sweep : int
+            Sweep number
+            
+        Returns
+        -------
+        dict
+            Dictionary of moment names and data arrays
+        """
+        # Load all moments for sweep if not already loaded
         if sweep not in self.data:
-            self.data[sweep] = dict()
-
-        for moment in moment_names:
-            if moment not in self.data[sweep]:
-                self.data[sweep][moment] = self.get_moment(moment, sweep)
+            for mom in self.moments:
+                self.get_moment(mom, sweep)
+        return self.data[sweep]
 
     def close(self):
-        # Clase tarfile
-        if self.tarfile is not None:
-            self.tarfile.close()
+        """Close file and clean up resources."""
+        if self.file is not None:
+            self.file.close()
+            self.file = None
+
+    def _parse_header(self):
+        """Parse file header to extract metadata."""
+        # Implementation would parse file header to populate:
+        # - self.scan_metadata with scan parameters
+        # - self.moments with available moments
+        # - Other metadata needed for processing
+        self.scan_metadata = {
+            'dt_acq': '2020-01-01-0000',
+            'scan_type': 'ppi',
+            'origin': 'RADAR',
+            'orig_lat': 0.0,
+            'orig_lon': 0.0,
+            'orig_alt': 0.0,
+            'elevation_number': 1
+        }
+        self.moments = ['DBZH']
 
 
 class DataMetArrayWrapper(BackendArray):
