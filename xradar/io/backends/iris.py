@@ -196,7 +196,7 @@ def decode_vel(data, **kwargs):
     nyquist = kwargs.pop("nyquist")
     # mask = kwargs.pop('mask')
     # data = np.ma.masked_equal(data, mask)
-    return decode_array(data, **kwargs) * nyquist
+    return decode_array(data, **kwargs) / nyquist
 
 
 def decode_width(data, **kwargs):
