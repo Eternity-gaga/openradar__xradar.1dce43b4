@@ -3753,8 +3753,6 @@ class IrisArrayWrapper(BackendArray):
     """Wraps array of Iris RAW data."""
 
     def __init__(self, datastore, name, var):
-        self.datastore = datastore
-        self.group = datastore._group
         if self.group != var["sweep_number"]:
             warnings.warn(
                 f"sweep_{self.group - 1} empty or corrupted.",
@@ -3764,21 +3762,16 @@ class IrisArrayWrapper(BackendArray):
         # get rays and bins
         nrays = var["number_rays_file_written"]
         nbins = datastore.root.product_hdr["product_end"]["number_bins"]
-        # todo: retrieve datatype from io.iris.SIGMET_DATA_TYPES
-        # hint: source data for RAW files is int16
-        # for now: assume floating point for all moments
-        self.dtype = np.dtype("float32")
         # and for undecoded moments use int16
         prod = [v for v in datastore.root.data_types_dict if v["name"] == name]
         if prod and prod[0]["func"] is None:
-            self.dtype = np.dtype("int16")
+            pass
         if name == "DB_XHDR":
             self.dtype = np.dtype("O")
         if name in ["azimuth", "elevation"]:
             self.shape = (nrays,)
         elif name == "dtime":
             self.shape = (nrays,)
-            self.dtype = np.dtype("uint16")
         elif name == "dtime_ms":
             self.shape = (nrays,)
             self.dtype = np.dtype("int32")
