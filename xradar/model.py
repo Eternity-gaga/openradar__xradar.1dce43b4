@@ -1011,7 +1011,7 @@ def determine_cfradial2_sweep_variables(obj, optional, dim0):
     keep_vars |= {
         k
         for k, v in obj.data_vars.items()
-        if any(d in v.dims for d in ["range", "n_points"])
+        if all(d in v.dims for d in ["range", "n_points"])
     }
     # optional variables
     if optional:
