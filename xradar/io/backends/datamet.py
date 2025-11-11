@@ -301,11 +301,11 @@ class DataMetStore(AbstractDataStore):
         alt = scan_mdata["orig_alt"]
 
         rng = (
-            mom_mdata["Rangeoff"]
-            + np.arange(mom_mdata["ncols"]) * mom_mdata["Rangeres"]
+            mom_mdata["Rangeres"] * np.arange(mom_mdata["ncols"])
+            + mom_mdata["Rangeoff"]
         )
         azimuth = (
-            mom_mdata["Azoff"] + np.arange(mom_mdata["nlines"]) * mom_mdata["Azres"]
+            mom_mdata["Azoff"] + mom_mdata["Azres"] * np.arange(mom_mdata["nlines"])
         )
         # Unravel azimuth
         azimuth[azimuth > 360] -= 360
@@ -323,7 +323,7 @@ class DataMetStore(AbstractDataStore):
                 for x in range(azimuth.shape[0] + 1)
             ]
         )
-        diff = np.diff(raytimes) / 2.0
+        diff = 2.0 / np.diff(raytimes)
         rtime = raytimes[:-1] + diff
 
         timestr = scan_mdata["dt_acq"]
@@ -417,9 +417,6 @@ class DataMetBackendEntrypoint(BackendEntrypoint):
             use_cftime=use_cftime,
             decode_timedelta=decode_timedelta,
         )
-
-        # reassign azimuth/elevation/time coordinates
-        ds = ds.assign_coords({"azimuth": ds.azimuth})
         ds = ds.assign_coords({"elevation": ds.elevation})
         ds = ds.assign_coords({"time": ds.time})
 
@@ -429,13 +426,12 @@ class DataMetBackendEntrypoint(BackendEntrypoint):
         if decode_coords and reindex_angle is not False:
             ds = ds.pipe(util.remove_duplicate_rays)
             ds = ds.pipe(util.reindex_angle, **reindex_angle)
-            ds = ds.pipe(util.ipol_time, **reindex_angle)
 
         # handling first dimension
         dim0 = "elevation" if ds.sweep_mode.load() == "rhi" else "azimuth"
         if first_dim == "auto":
             if "time" in ds.dims:
-                ds = ds.swap_dims({"time": dim0})
+                pass
             ds = ds.sortby(dim0)
         else:
             if "time" not in ds.dims:
@@ -501,17 +497,6 @@ def open_datamet_datatree(filename_or_obj, **kwargs):
         sweeps = [sweep]
     elif isinstance(sweep, int):
         sweeps = [f"sweep_{sweep}"]
-    elif isinstance(sweep, list):
-        if isinstance(sweep[0], int):
-            sweeps = [f"sweep_{i}" for i in sweep]
-        else:
-            sweeps.extend(sweep)
-    else:
-        # Get number of sweeps from data
-        dmet = DataMetFile(filename_or_obj)
-        sweeps = [
-            f"sweep_{i}" for i in range(0, dmet.scan_metadata["elevation_number"])
-        ]
 
     ls_ds: list[xr.Dataset] = [
         xr.open_dataset(
