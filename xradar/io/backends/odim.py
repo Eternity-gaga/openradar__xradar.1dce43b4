@@ -646,17 +646,6 @@ class OdimStore(AbstractDataStore):
     """Store for reading ODIM dataset groups via h5netcdf."""
 
     def __init__(self, manager, group=None, lock=False):
-        if isinstance(manager, (h5netcdf.File, h5netcdf.Group)):
-            if group is None:
-                root, group = find_root_and_group(manager)
-            else:
-                if type(manager) is not h5netcdf.File:
-                    raise ValueError(
-                        "must supply a h5netcdf.File if the group "
-                        "argument is provided"
-                    )
-                root = manager
-            manager = DummyFileManager(root)
 
         self._manager = manager
         self._group = f"/dataset{int(group[6:])+1}"
