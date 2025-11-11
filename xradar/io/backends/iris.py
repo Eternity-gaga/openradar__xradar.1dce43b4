@@ -383,11 +383,6 @@ def _unpack_dictionary(buffer, dictionary, rawdata=False, byte_order="<"):
     data : dict
         Ordered Dictionary with unpacked data
     """
-    # get format and substructures of dictionary
-    fmt, sub = _get_fmt_string(dictionary, retsub=True, byte_order=byte_order)
-
-    # unpack into OrderedDict
-    data = OrderedDict(zip(dictionary, struct.unpack(fmt, buffer)))
 
     # remove spares
     if not rawdata:
@@ -409,9 +404,7 @@ def _unpack_dictionary(buffer, dictionary, rawdata=False, byte_order="<"):
                     pass
         # unpack sub dictionary
         try:
-            data[k] = _unpack_dictionary(
-                data[k], v, rawdata=rawdata, byte_order=byte_order
-            )
+            pass
         except TypeError:
             pass
 
