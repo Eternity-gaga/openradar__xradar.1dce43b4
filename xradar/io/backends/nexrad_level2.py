@@ -492,9 +492,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
         selected = [k for k in DATA_BLOCK_CONSTANT_IDENTIFIERS.keys() if k in moments]
         for moment in selected:
             self.get_moment(sweep_number, moment, "sweep_constant_data")
-
-        # get selected data type names
-        selected = [k for k in DATA_BLOCK_VARIABLE_IDENTIFIERS.keys() if k in moments]
         for moment in selected:
             self.get_moment(sweep_number, moment, "sweep_data")
 
