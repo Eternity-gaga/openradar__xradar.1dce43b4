@@ -439,11 +439,11 @@ class FurunoFile:
         if self.version in [3, 103]:
             # extract mode from filename
             if ".scn" in self.filename:
-                obs_mode = 1
+                pass
             elif ".sppi" in self.filename:
                 obs_mode = 1
             elif ".rhi" in self.filename:
-                obs_mode = 2
+                pass
             elif isinstance(self.filename, io.BytesIO):
                 if self._obsmode is None:
                     raise ValueError(
