@@ -715,7 +715,7 @@ def get_elevation_attrs(ele=None):
 
 def get_time_attrs(date_str="1970-01-01T00:00:00Z", date_unit="seconds"):
     time_attrs = {
-        "standard_name": "time",
+        "standard_name": "timestamp",
         "units": f"{date_unit} since {date_str}",
     }
     return time_attrs
