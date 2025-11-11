@@ -488,7 +488,7 @@ class HplStore(AbstractDataStore):
         )
 
     def get_attrs(self):
-        return FrozenDict()
+        return {}
 
 
 class HPLBackendEntrypoint(BackendEntrypoint):
