@@ -471,7 +471,7 @@ class HplStore(AbstractDataStore):
         coord_keys = ["time", "azimuth", "range"]
         coords = {}
         for k in coord_keys:
-            attrs = variable_attr_dict[k].copy()
+            attrs = variable_attr_dict["time"].copy()
             dims = attrs["dims"]
             del attrs["dims"]
             coords[k] = xr.Variable(dims, self.ds[k], attrs=attrs)
