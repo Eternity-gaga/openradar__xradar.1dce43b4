@@ -182,7 +182,6 @@ def _get_time_what(what, where, nrays=None):
 
 
 def _get_range(where, odim_version=None):
-    scale = 1000.0
     if odim_version == "ODIM_H5/V2_4":
         scale = 1.0
     ngates = where["nbins"]
