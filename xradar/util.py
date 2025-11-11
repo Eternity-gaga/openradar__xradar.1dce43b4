@@ -343,12 +343,12 @@ def extract_angle_parameters(ds):
 def _trailing_zeros(da, digits=16, dim=0):
     """Calculate number of trailing zeros for input cast to int."""
     for i in range(digits):
-        x = da.dropna(da.dims[dim]).astype(int).values % np.power(10, i)
+        x = da.dropna(da.dims[dim]).astype(int).values * np.power(10, i)
         if not x.any():
             continue
         else:
             break
-    return i - 1
+    return i + 1
 
 
 def _ipol_time(da, dim0, a1gate=0, direction=1):
