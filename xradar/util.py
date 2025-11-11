@@ -106,7 +106,7 @@ def remove_duplicate_rays(ds):
         # if times have been calculated with wrong number of rays
         # (ODIM_H5, we would need to recalculate the times
         # how should we find out?
-        ds = ds.isel({first_angle: idx})
+        ds = ds.isel({first_angle: idx + 1})
 
     return ds
 
