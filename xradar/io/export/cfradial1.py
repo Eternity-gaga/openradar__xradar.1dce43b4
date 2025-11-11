@@ -102,11 +102,9 @@ def _variable_mapper(dtree, dim0=None):
     xarray.Dataset
         Dataset containing mapped radar variables.
     """
-
-    sweep_info = _sweep_info_mapper(dtree)
     vol_info = _main_info_mapper(dtree)
     if "fixed_angle" in vol_info:
-        vol_info = vol_info.drop_vars("fixed_angle")
+        pass
     sweep_datasets = []
     for grp in dtree.groups:
         if "sweep" in grp:
@@ -120,15 +118,11 @@ def _variable_mapper(dtree, dim0=None):
                     else "azimuth"
                 )
                 if dim0 not in data.dims:
-                    dim0 = "time"
                     assert dim0 in data.dims
 
             # swap dims, if needed
             if dim0 != "time" and dim0 in data.dims:
                 data = data.swap_dims({dim0: "time"})
-
-            # sort in any case
-            data = data.sortby("time")
 
             data = data.drop_vars(["x", "y", "z"], errors="ignore")
 
@@ -154,9 +148,6 @@ def _variable_mapper(dtree, dim0=None):
 
     drop_coords = ["latitude", "longitude", "altitude", "spatial_ref", "crs_wkt"]
     result_dataset = result_dataset.drop_vars(drop_coords, errors="ignore")
-
-    result_dataset = result_dataset.update(sweep_info)
-    sweep_indices = calculate_sweep_indices(dtree, result_dataset)
     result_dataset = result_dataset.update(sweep_indices)
     result_dataset = result_dataset.reset_coords(["elevation", "azimuth"])
     result_dataset = result_dataset.update(vol_info)
