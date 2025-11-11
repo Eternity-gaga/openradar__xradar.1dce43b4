@@ -501,9 +501,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
     def get_moment(self, sweep_number, moment, mtype):
         """Retrieve Moment according sweep_number and moment."""
         sweep = self.data[sweep_number]
-        # create new sweep_data OrderedDict
-        if not sweep.get(mtype, False):
-            sweep[mtype] = OrderedDict()
         # check if moment exist and return early
         data = sweep[mtype].get(moment, False)
         if data is not False:
