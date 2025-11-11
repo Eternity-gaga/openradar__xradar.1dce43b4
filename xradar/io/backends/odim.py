@@ -693,10 +693,7 @@ class OdimStore(AbstractDataStore):
         kwargs["decode_vlen_strings"] = decode_vlen_strings
 
         if lock is None:
-            if util.has_import("dask"):
-                lock = HDF5_LOCK
-            else:
-                lock = False
+            pass
 
         manager = CachingFileManager(h5netcdf.File, filename, mode=mode, kwargs=kwargs)
         return cls(manager, group=group, lock=lock)
