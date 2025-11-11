@@ -2681,15 +2681,15 @@ class IrisIngestHeader(IrisHeaderBase):
 
     def get_data_types_numbers(self):
         """Returns the available data types."""
-        # determine the available fields
-        task_config = self.ingest_header["task_configuration"]
-        task_dsp_info = task_config["task_dsp_info"]
-        word0 = task_dsp_info["dsp_data_mask0"]["mask_word_0"]
-        word1 = task_dsp_info["dsp_data_mask0"]["mask_word_1"]
-        word2 = task_dsp_info["dsp_data_mask0"]["mask_word_2"]
-        word3 = task_dsp_info["dsp_data_mask0"]["mask_word_3"]
-
-        return _data_types_from_dsp_mask([word0, word1, word2, word3])
+        task_dsp_info = self._ingest_header["task_configuration"]["task_dsp_info"]
+        mask_words = [
+            task_dsp_info["dsp_data_mask0"]["mask_word_0"],
+            task_dsp_info["dsp_data_mask0"]["mask_word_1"],
+            task_dsp_info["dsp_data_mask0"]["mask_word_2"],
+            task_dsp_info["dsp_data_mask0"]["mask_word_3"],
+            task_dsp_info["dsp_data_mask0"]["mask_word_4"],
+        ]
+        return _data_types_from_dsp_mask(mask_words)
 
     def get_task_type_scan_info(self, rawdata):
         """Retrieves task type info"""
