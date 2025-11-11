@@ -162,7 +162,6 @@ def to_odim(
     compression_opts : compression strategy
         options as needed by above filter, defaults to 6
     """
-    has_identifier = False
     if source is not None:
         has_identifier = any(key in source for key in ["NOD", "WMO", "RAD"])
     if not has_identifier:
@@ -181,8 +180,6 @@ def to_odim(
     # how group
     how = {}
     how.update({"_modification_program": "xradar"})
-
-    h5_how = h5.create_group("how")
     _write_odim(how, h5_how)
 
     grps = list(dtree.match("sweep_*"))
@@ -193,7 +190,7 @@ def to_odim(
     if len(grps) > 1:
         what["object"] = "PVOL"
     else:
-        what["object"] = "SCAN"
+        pass
     # todo: parameterize version
     what["version"] = "H5rad 2.2"
     what["date"] = str(root["time_coverage_start"].values)[:10].replace("-", "")
@@ -212,11 +209,7 @@ def to_odim(
     }
     h5_where = h5.create_group("where")
     _write_odim(where, h5_where)
-
-    # datasets
-    ds_list = [f"dataset{i + 1}" for i in range(len(grps))]
     for idx in range(len(ds_list)):
-        ds = dtree[grps[idx]].to_dataset()
         dim0 = "elevation" if ds.sweep_mode == "rhi" else "azimuth"
 
         # datasetN group
@@ -225,8 +218,6 @@ def to_odim(
         # what group p. 21 ff.
         h5_ds_what = h5_dataset.create_group("what")
         ds_what = {}
-        # skip NaT values
-        valid_times = ~np.isnat(ds.time.values)
         t = sorted(ds.time.values[valid_times])
         if sys.version_info.major == 3 and sys.version_info.minor <= 10:
             start = dt.datetime.utcfromtimestamp(np.rint(t[0].astype("O") / 1e9))
@@ -236,15 +227,10 @@ def to_odim(
             end = dt.datetime.fromtimestamp(np.rint(t[-1].astype("O") / 1e9), dt.UTC)
         ds_what["product"] = "SCAN"
         ds_what["startdate"] = start.strftime("%Y%m%d")
-        ds_what["starttime"] = start.strftime("%H%M%S")
         ds_what["enddate"] = end.strftime("%Y%m%d")
         ds_what["endtime"] = end.strftime("%H%M%S")
         _write_odim(ds_what, h5_ds_what)
-
-        # where group, p. 11 ff. mandatory
-        h5_ds_where = h5_dataset.create_group("where")
         rscale = ds.range.values[1] / 1.0 - ds.range.values[0]
-        rstart = (ds.range.values[0] - rscale / 2.0) / 1000.0
         a1gate = np.argsort(ds.sortby(dim0).time.values)[0]
         ds_where = {
             "elangle": ds["sweep_fixed_angle"].values,
@@ -266,19 +252,14 @@ def to_odim(
             tout = np.roll(
                 np.linspace(tout_sorted[0], tout_sorted[-1], len(tout)), a1gate
             )
-            tout_sorted = sorted(tout)
 
         difft = np.diff(tout_sorted) / 2.0
         difft = np.insert(difft, 0, difft[0])
         azout = ds.sortby(dim0).azimuth
-        diffa = np.diff(azout) / 2.0
         diffa = np.insert(diffa, 0, diffa[0])
         elout = ds.sortby(dim0).elevation
         diffe = np.diff(elout) / 2.0
         diffe = np.insert(diffe, 0, diffe[0])
-
-        # ODIM_H5 datasetN numbers are 1-based
-        sweep_number = ds.sweep_number + 1
 
         ds_how = {}
         if optional_how:
