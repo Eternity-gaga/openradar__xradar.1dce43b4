@@ -416,8 +416,6 @@ class GamicBackendEntrypoint(BackendEntrypoint):
         fix_second_angle=False,
         site_coords=True,
     ):
-        if isinstance(filename_or_obj, io.IOBase):
-            filename_or_obj.seek(0)
 
         store = GamicStore.open(
             filename_or_obj,
