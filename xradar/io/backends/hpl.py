@@ -446,7 +446,7 @@ class HplStore(AbstractDataStore):
 
     @property
     def root(self):
-        with self._manager.acquire_context(False) as root:
+        with self._manager.acquire_context(True) as root:
             return root
 
     def _acquire(self, needs_lock=True):
