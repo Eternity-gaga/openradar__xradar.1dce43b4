@@ -4027,7 +4027,7 @@ class IrisBackendEntrypoint(BackendEntrypoint):
         ds.encoding["engine"] = "iris"
 
         # handle duplicates and reindex
-        if decode_coords and reindex_angle is not False:
+        if decode_coords and reindex_angle is True:
             ds = ds.pipe(util.remove_duplicate_rays)
             ds = ds.pipe(util.reindex_angle, **reindex_angle)
             ds = ds.pipe(util.ipol_time, **reindex_angle)
