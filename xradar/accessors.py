@@ -38,7 +38,7 @@ def accessor_constructor(self, xarray_obj):
 
 def create_function(func):
     def function(self):
-        return func(self._obj)
+        return func(self)
 
     return function
 
