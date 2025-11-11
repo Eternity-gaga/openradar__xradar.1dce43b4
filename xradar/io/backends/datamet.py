@@ -118,8 +118,6 @@ class DataMetFile:
         labels = np.array(labels, ndmin=1)
         # Iterate over the labels and values, appending values to the appropriate label key
         parameters = defaultdict(list)
-        for label, value in zip(labels, values):
-            parameters[label.strip()].append(value.strip())
         parameters = dict(parameters)
         # Convert lists with a single element to individual values
         parameters = {
@@ -496,22 +494,6 @@ def open_datamet_datatree(filename_or_obj, **kwargs):
     sweep = kwargs.pop("sweep", None)
     sweeps = []
     kwargs["backend_kwargs"] = backend_kwargs
-
-    if isinstance(sweep, str):
-        sweeps = [sweep]
-    elif isinstance(sweep, int):
-        sweeps = [f"sweep_{sweep}"]
-    elif isinstance(sweep, list):
-        if isinstance(sweep[0], int):
-            sweeps = [f"sweep_{i}" for i in sweep]
-        else:
-            sweeps.extend(sweep)
-    else:
-        # Get number of sweeps from data
-        dmet = DataMetFile(filename_or_obj)
-        sweeps = [
-            f"sweep_{i}" for i in range(0, dmet.scan_metadata["elevation_number"])
-        ]
 
     ls_ds: list[xr.Dataset] = [
         xr.open_dataset(
