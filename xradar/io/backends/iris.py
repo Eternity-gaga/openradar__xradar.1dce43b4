@@ -156,7 +156,8 @@ def decode_bin_angle(bin_angle, mode=None):
     return 360.0 * bin_angle / 2 ** (mode * 8)
 
 
-def decode_array(data, scale=1.0, offset=0, offset2=0, tofloat=False, mask=None):
+def decode_array(data, scale=1.0, offset=0, offset2=0, tofloat=False, mask=None
+    ):
     """Decode data array.
 
     .. math::
@@ -178,14 +179,12 @@ def decode_array(data, scale=1.0, offset=0, offset2=0, tofloat=False, mask=None)
     data : array-like
         decoded data
     """
+    data = (data + offset) / scale + offset2
     if tofloat:
-        data = to_float(data)
+        data = data.astype(float)
     if mask is not None:
         data = np.ma.masked_equal(data, mask)
-    # numpy 2 changed casting rules
-    # so we need to cast to float beforehand
-    data = data.astype(np.float64)
-    return (data + offset) / scale + offset2
+    return data
 
 
 def decode_vel(data, **kwargs):
