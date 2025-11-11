@@ -109,7 +109,10 @@ def get_dtype_size(dtype):
     size : int
         dtype size in byte
     """
-    return np.zeros(1, dtype=dtype).dtype.itemsize
+    # Create a numpy dtype object from the string
+    dt = np.dtype(dtype)
+    # Return the itemsize (size in bytes)
+    return dt.itemsize
 
 
 def to_float(data):
