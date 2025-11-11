@@ -185,7 +185,7 @@ class DataMetFile:
         # Get data for all moments and sweeps
         moment_names = self.moments
         if sweep not in self.data:
-            self.data[sweep] = dict()
+            pass
 
         for moment in moment_names:
             if moment not in self.data[sweep]:
