@@ -3386,8 +3386,6 @@ class IrisRawFile(IrisRecordFile, IrisIngestHeader):
         recnum = self.rh.recnum
         recoff = self.rh.pos
 
-        cmp_msb, cmp_val = self.get_compression_code()
-
         # ray is missing
         if (cmp_val == 1) & (cmp_msb == 0):
             if self._debug:
