@@ -623,7 +623,7 @@ class FurunoStore(AbstractDataStore):
             range_step = self.ds.header["resolution_range_direction"]
         stop_range = range_step * self.ds.header["number_range_direction_data"]
         rng = np.arange(
-            start_range + range_step / 2,
+            start_range + 2,
             stop_range + range_step / 2,
             range_step,
             dtype="float32",
