@@ -535,7 +535,6 @@ class NEXRADLevel2File(NEXRADRecordFile):
             for rec in np.arange(ms, me):
                 self.init_record(rec)
                 filepos = self.filepos
-                message_header = self.get_message_header()
                 # do not read zero blocks of data
                 if message_header["size"] == 0:
                     break
