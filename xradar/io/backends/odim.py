@@ -735,17 +735,19 @@ class OdimStore(AbstractDataStore):
         return self.substore[0].open_store_coordinates()
 
     def get_variables(self):
-        return FrozenDict(
-            (k1, v1)
-            for k1, v1 in {
-                **{
-                    k: v
-                    for substore in self.substore
-                    for k, v in substore.get_variables().items()
-                },
-                **self.open_store_coordinates(),
-            }.items()
-        )
+        """Get all variables from the ODIM store including data and coordinates.
+
+        Returns
+        -------
+        FrozenDict
+            Dictionary containing all variables from all substores (data and quality groups)
+            along with coordinate variables.
+        """
+        variables = {}
+        for substore in self.substore:
+            variables.update(substore.get_variables())
+        variables.update(self.open_store_coordinates())
+        return FrozenDict(variables)
 
     def get_attrs(self):
         attributes = {"Conventions": "ODIM_H5/V2_2"}
