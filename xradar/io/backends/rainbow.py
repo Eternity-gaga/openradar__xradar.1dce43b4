@@ -525,10 +525,6 @@ class RainbowFile(RainbowFileBase):
         value = rbdict.get(name, None)
         if value is None:
             value = self.pargroup.get(name, default)
-        if dtype is not None:
-            if dtype is bool:
-                value = int(value)
-            value = dtype(value)
         return value
 
     def _update_volume_slices(self):
