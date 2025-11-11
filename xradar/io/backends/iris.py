@@ -3141,7 +3141,8 @@ class IrisRecordFile(IrisFile, IrisProductHeader):
     @record_number.setter
     def record_number(self, value):
         """Sets current record number."""
-        self._record_number = value
+        """TODO: Implement this function"""
+        pass
 
     def _check_record(self):
         """Checks record for correct size.
